@@ -57,14 +57,14 @@ cosign signature, so this is a digest pin like Presidio and PostgreSQL):
 
 ```bash
 llmgw$ bash /opt/llm-gateway/bin/pull-images.sh
-llmgw$ podman image inspect --format 'user={{.User}} entrypoint={{.Config.Entrypoint}} cmd={{.Config.Cmd}} port={{.Config.ExposedPorts}}' ghcr.io/open-webui/open-webui:v0.11.3@sha256:9cd136effce6bb12a6a1988a35ab3b82cb40c48a6768fceeb17c83baf7cfac9c
+llmgw$ podman image inspect --format 'user={{.User}} entrypoint={{.Config.Entrypoint}} cmd={{.Config.Cmd}} port={{.Config.ExposedPorts}}' ghcr.io/open-webui/open-webui:v0.12.5@sha256:0caf3d68199bcd8b7051775778691dfa5f3c8a355d1d6484000171b2974f40f9
 ```
 
 Expected: `RESULT: every unit's Image= resolves in local storage by digest.` and
 `user=0:0` (the unit's comment relies on it; if the user is not 0, stop and report).
 The full `repo:tag@digest` reference is needed: an image pulled by digest is not stored
-under the bare tag. On disk the image is 5.16 GB (1.8 GB compressed): it carries the
-embedding and speech models.
+under the bare tag. On disk the image is 4.64 GB (v0.11.3: 5.16 GB, 1.8 GB compressed):
+it carries the embedding and speech models.
 
 ## 7.3 Database role and the env file (service account)
 
@@ -113,15 +113,16 @@ llmgw$ bash /opt/llm-gateway/bin/link-quadlets.sh                      # now lis
 llmgw$ systemctl --user restart llmgw-litellm.service && systemctl --user show llmgw-litellm.service -p MemoryMax
 llmgw$ systemctl --user start llmgw-openwebui.service; systemctl --user status llmgw-openwebui.service --no-pager | head -12
 llmgw$ podman ps --format '{{.Names}}\t{{.Status}}'
-llmgw$ podman logs --since 5m openwebui 2>&1 | grep -viE 'INFO:     127.0.0.1' | tail -40
+sysadmin$ sudo journalctl _SYSTEMD_USER_UNIT=llmgw-openwebui.service --since -5m --no-pager -o cat | grep -viE 'INFO:     127.0.0.1' | tail -40
 ```
 
 Expected: `MemoryMax=4294967296`; the start returns once the health check passes (up to
 three minutes on first start: migrations, then the embedding model loads); five
 containers `healthy`; the log shows the migrations, the version banner and
 `Uvicorn running on http://0.0.0.0:8080`, no `ERROR` and no attempt to reach
-`huggingface.co` or `github.com`. The unit logs to journald, so read it from the admin
-account: `sudo journalctl _SYSTEMD_USER_UNIT=llmgw-openwebui.service --since -10m --no-pager -o cat`.
+`huggingface.co` or `github.com`. The unit logs to journald and the service account
+cannot read the journal (D-25, docs/04), so the last command runs from the admin
+account; `podman logs` as the service account prints nothing.
 
 First start on 2026-09-17: healthy in 30 s, 759 MB, but the log carried
 `ERROR ... Error loading SentenceTransformer: Cannot find an appropriate cached snapshot

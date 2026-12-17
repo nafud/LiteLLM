@@ -63,7 +63,7 @@ Prompt content at each hop, for the input `"Jane Doe"`:
 | Presidio analyzer | `ghcr.io/data-privacy-stack/presidio-analyzer:2.2.364` | non-root (uid 1001), spaCy `en_core_web_lg`, 3 workers, 5 GiB / 3 CPUs |
 | Presidio anonymizer | `ghcr.io/data-privacy-stack/presidio-anonymizer:2.2.364` | non-root (uid 1001), 1 GiB / 1 CPU |
 | PostgreSQL | `docker.io/library/postgres:18.6` | uid 999 (host user `llmgw` via keep-id), data at `/opt/llm-gateway/postgres/data`, 1.5 GiB / 1 CPU |
-| Open WebUI | `ghcr.io/open-webui/open-webui:v0.11.3` | uid 0 in the container (host user `llmgw`), no capabilities, own database in the PostgreSQL container, data at `/opt/llm-gateway/openwebui/data`, 2 GiB / 1 CPU |
+| Open WebUI | `ghcr.io/open-webui/open-webui:v0.12.5` | uid 0 in the container (host user `llmgw`), no capabilities, own database in the PostgreSQL container, data at `/opt/llm-gateway/openwebui/data`, 2 GiB / 1 CPU |
 
 Every image is pinned by its `linux/amd64` manifest digest on the `Image=` line of its
 unit; `deploy/opt/bin/images.tsv` maps each pin to the multi-arch index it comes from

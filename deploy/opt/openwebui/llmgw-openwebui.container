@@ -13,9 +13,9 @@ After=llmgw-litellm.service
 
 [Container]
 ContainerName=openwebui
-# linux/amd64 manifest digest; listed by index sha256:41daa0cf2561a5d4c8d1ff31ee2a98d93ab4d3ac2605cac69366ff6a3374a933.
+# linux/amd64 manifest digest; listed by index sha256:03443b8de6b617da9d900edd09b4bf1cb0ddbfdcba6afb42c548336a0b821ded.
 # The project publishes no cosign signature (bin/images.tsv: digest pin only).
-Image=ghcr.io/open-webui/open-webui:v0.11.3@sha256:9cd136effce6bb12a6a1988a35ab3b82cb40c48a6768fceeb17c83baf7cfac9c
+Image=ghcr.io/open-webui/open-webui:v0.12.5@sha256:0caf3d68199bcd8b7051775778691dfa5f3c8a355d1d6484000171b2974f40f9
 Pull=never
 # The image is built with UID=0 (its Dockerfile default; confirmed after the pull with
 # podman image inspect, docs/07 §7.2): root inside the container, which rootless Podman
