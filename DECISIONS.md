@@ -12,7 +12,8 @@ Each entry: what was decided, why, and what it depends on. Amend rather than del
 - Presidio: `2.2.364` from `ghcr.io/data-privacy-stack` (project moved out of the
   Microsoft org; `mcr.microsoft.com` images are legacy). A `-distroless-preview` variant
   exists but is four days old and labelled preview; not adopted.
-- PostgreSQL: `18.6` (current minor of the current major). Note the 18 image changed
+- PostgreSQL: `18.6` (current minor of the current major; `18.7` since 2026-12-17,
+  docs/09 R-13). Note the 18 image changed
   `PGDATA` to `/var/lib/postgresql/18/docker` and the volume mount point to
   `/var/lib/postgresql`; mounting at the pre-18 path `/var/lib/postgresql/data` would
   silently fail to persist data.
