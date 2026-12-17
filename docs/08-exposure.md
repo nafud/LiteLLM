@@ -1191,6 +1191,11 @@ not from others, as intended. Side finding: `--set-log-denied` was already `unic
 address is now used only by commands run on the server. Plain HTTP on this path is the
 owner's accepted choice (D-33 amendment 7); §8.7 remains unbuilt.
 
+Same day, a second administrator's workstation: its attempt showed in the denied-packet
+log as 198.51.100.5, and the same rule was added for that address. Rich rules now: 8443
+from the WAF and from the two workstations, 8080 from the WAF, 10050 from monitoring.
+Further workstations follow the same two steps (read `SRC=` from the log, add the rule).
+
 Still to run: §8.7 (WAF objects for LiteLLM with the admin rule, the A record, the unit
 line, the checks), which includes §8.1 steps 13 to 19 in one of its two layouts; §8.6
 with the verifications it names; the dedicated `sp-openwebui` (Monitor Mode, HSTS).
