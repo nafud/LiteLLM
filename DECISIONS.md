@@ -575,3 +575,6 @@ address, firewalld limiting it to the administrator's workstation (docs/08 §8.8
 is option B, rejected in amendment 6 because the admin credentials cross the network in
 plain HTTP; the cost was restated to the owner with the commands. Not run yet; §8.7
 stays written as the encrypted alternative.
+Clarified by the owner the same day: plain HTTP was meant behind the WAF, so the route
+is §8.7 after all and §8.8 is not run. The loopback publication is removed as the last
+step, once the UI works through the WAF (docs/08 §8.8, end).

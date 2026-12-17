@@ -790,8 +790,27 @@ Workstation: `Test-NetConnection 192.0.2.10 -Port 4000` must report
 fails while the server-side `curl` answers and the rule is listed, a network firewall
 between the workstation and the server does not pass port 4000; that is outside the host.
 
-Status: commands given 2026-12-17, not run. The unit in `deploy/` keeps the loopback line
-and the `PROXY_BASE_URL` line of §8.7 until the owner has run one of the two layouts.
+Status: commands given 2026-12-17, not run, and **not the chosen route**. The owner
+clarified the same day that plain HTTP was meant for the leg behind the WAF ("it will
+pass the WAF at the end either way"). A browser on this layout does not pass the WAF at
+all, so the route is §8.7. The server side of §8.7 has existed since 2026-09-18: LiteLLM
+is published on the host address, port 8443, for the WAF only (§8.2, §8.3). Nothing is
+re-bound; what is missing is on the WAF.
+
+**Removing the loopback publication (optional, after §8.7 is proven in the browser).**
+Asked for by the owner. The loopback line then serves only the runbooks' local calls,
+which can use the host address instead (`http://192.0.2.10:8443`, answered locally,
+§8.3). It is removed last so that the tunnel remains as the way back while the WAF
+objects are being built:
+
+```bash
+llmgw$ cd /opt/llm-gateway/litellm && cp -p llmgw-litellm.container ~/llmgw-litellm.container.before-loopback-removal
+llmgw$ sed -i '/^PublishPort=127\.0\.0\.1:4000:4000$/d' llmgw-litellm.container
+llmgw$ diff ~/llmgw-litellm.container.before-loopback-removal llmgw-litellm.container   # one removed line
+llmgw$ systemctl --user daemon-reload && systemctl --user restart llmgw-litellm.service
+llmgw$ podman port litellm                                                              # 4000/tcp on 192.0.2.10:8443 only
+llmgw$ curl -sS http://192.0.2.10:8443/health/liveliness                                # "I'm alive!"
+```
 
 ## Results
 
