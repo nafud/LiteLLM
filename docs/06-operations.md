@@ -125,6 +125,11 @@ is accepted, but LiteLLM sets its `response_cost` to None (1.100.1 `litellm_logg
   the system prompt is not analysed, and on 1.100.4 streamed requests on this route to
   a non-Anthropic model are not logged (R-17). Not for hand-out before the provider
   decision (R-07) and the release move (plan step 9).
+  Workstation prerequisite, met on 2026-12-17: the organisation's web filter blocks the
+  download of the CLI binary by policy ("File Transfer Blocked"), so a developer's
+  workstation needs the CLI approved and delivered through the organisation's software
+  process before any key is issued. The vendor signs the Windows binary and publishes
+  signed checksums per release, which the approval can use.
 
 ## 6.7 Incident basics
 
