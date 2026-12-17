@@ -14,8 +14,8 @@ After=llmgw-presidio-analyzer.service llmgw-presidio-anonymizer.service
 ContainerName=litellm
 # Non-root variant (uid 65534). Pinned to the linux/amd64 manifest digest (the bytes that
 # are loaded on the server); it is listed by the cosign-signed multi-arch index
-# sha256:c36f3b27a5a817329e0fcf9c4e3a7bf58b62a5a736ad5352f0a5771c1be58404 (see bin/images.tsv).
-Image=ghcr.io/berriai/litellm-non_root:v1.100.1@sha256:833abd09590afee0119dd574212fb01294dcc7d940ad21fabc0bf0681a9f4aea
+# sha256:84c48156993f71104c8fe2664296f75ce2455f07f82da25358f48fbad1c45be0 (see bin/images.tsv).
+Image=ghcr.io/berriai/litellm-non_root:v1.100.4@sha256:bbe59563851d2eeb572a9f1a549589d8cddf737590f9294ed85cb6c3dbd4b777
 Pull=never
 # Secrets only LiteLLM may see: master key, salt key, DATABASE_URL, UI login, provider keys.
 EnvironmentFile=/opt/llm-gateway/litellm/litellm.env
