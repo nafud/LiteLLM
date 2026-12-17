@@ -35,6 +35,9 @@ llmgw$ podman exec postgres psql -U litellm -d litellm_restoretest -tAc 'select 
 llmgw$ podman exec postgres dropdb -U litellm litellm_restoretest
 ```
 
+The first run, for both databases and with the copies of the environment files, is
+written out in docs/09 (step 1), rehearsed there on a scratch server.
+
 A real restore over the live database (after a failed migration, §6.3) is the same
 `pg_restore` with `-d litellm --clean --if-exists`, with `llmgw-litellm.service` stopped.
 
