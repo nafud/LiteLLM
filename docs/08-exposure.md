@@ -650,8 +650,8 @@ built together with them. Step 17 becomes three rules in `uap-litellm`, in this 
    condition if the request matches.
 3. `uar-litellm-deny`, Action Alert & Deny, Severity Medium, condition `^/`.
 
-Two layouts carry these objects; the choice is the owner's and depends on what the WAF
-has:
+Two layouts can carry these objects. **Chosen by the owner on 2026-12-17: the dedicated
+policy.** Both are kept here for the record:
 
 - **Dedicated policy**, steps 13 to 16, 18 and 19 as written: a second virtual IP,
   `sp-litellm`, Monitor Mode off, `chunk-encoding enable` for streaming, Add HSTS Header
@@ -666,6 +666,32 @@ has:
   Monitor Mode is already Disabled there (Results, 2026-09-18), and `chunk-encoding` and
   HSTS stay whatever that policy has (§8.6), which matters for streaming to developer
   tools and not for the admin UI.
+
+**Objects of the dedicated layout, in build order.** Open WebUI went onto the shared
+policy (Results, 2026-09-18), so the objects of steps 1 to 12 may not exist under their
+proposed names; everything below is created for this name and depends on nothing else.
+
+| # | Object | Where | Values |
+|---|---|---|---|
+| 1 | `vip-litellm` | Network > Virtual IP | the second allocated address with its mask, client-facing interface (step 1) |
+| 2 | `vs-litellm` | Server Objects > Server > Virtual Server | Use Interface IP off, Virtual IP `vip-litellm`, enabled (step 2) |
+| 3 | `hc-litellm` | Server Objects > Server > Health Check | HTTP, `/health/liveliness`, GET, Response Code `200`, timeout 3, retry 3, interval 10 (step 14) |
+| 4 | `pool-litellm` | Server Objects > Server > Server Pool | HTTP, Server Balance, `hc-litellm`, Round Robin; member `192.0.2.10` port `8443`, SSL off, HTTP/2 off, Inherit Health Check on (step 15) |
+| 5 | `ph-litellm` | Server Objects > Protected Hostnames | Default Action Deny; Host `litellm.example.org`, Accept (step 16) |
+| 6 | `xff-litellm` | Server Objects > X-Forwarded-For | the values of step 6: Add X-Forwarded-For on, Add X-Forwarded-Proto on, Delete Previous XFF Headers on, Use X-Header to Identify Original Client's IP **off** |
+| 7 | certificate | Server Objects > Certificates > Local | the certificate in place if its Subject Alternative Names carry `litellm.example.org` (read it in the browser on the first name); otherwise a new CSR for this name by the route of step 7 |
+| 8 | `uar-litellm-allow`, `uar-litellm-admin`, `uar-litellm-deny`, `uap-litellm` | Web Protection > Access > URL Access | as listed above |
+| 9 | `wpp-litellm` | Policy > Web Protection Profile > Inline Protection Profile | Create New (not a clone): X-Forwarded-For `xff-litellm`, URL Access `uap-litellm`, everything else empty or off |
+| 10 | `sp-litellm` | Policy > Server Policy | Single Server/Server Balance, `vs-litellm`, `pool-litellm`, `ph-litellm`, Client Real IP off, no HTTP service, HTTPS Service `HTTPS`, HTTP/2 off, the certificate and its intermediate group, TLS 1.2 and 1.3 only, Add HSTS Header on with Max. Age 31536000, **Monitor Mode off**, Web Protection Profile `wpp-litellm`, traffic log off (step 10 otherwise) |
+| 11 | CLI | `config server-policy policy` | `edit "sp-litellm"`, `set chunk-encoding enable` (step 11); then `execute telnettest 192.0.2.10:8443` |
+
+Why the profile of row 9 is that short: in the guide's scan sequence, X-Forwarded-For,
+HSTS, the protected-hostname check and Allow Method run before URL Access, and HTTP
+Protocol Constraints, File Security, Parameter Validation and Signatures after it. On
+this profile every request either matches a Pass rule, after which the later features
+are off, or is denied by the last rule, so a constraints profile or a signature set
+selected here would never be applied. This replaces step 18's clone of `wpp-openwebui`
+and the reuse of `hpc-openwebui` named before step 13.
 
 **Server.** One line in the installed unit, `Environment=PROXY_BASE_URL=https://litellm.example.org`,
 after the WAF objects and the A record exist (until the name answers, a UI opened through

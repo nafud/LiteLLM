@@ -564,5 +564,7 @@ path would bypass the WAF), a second reverse proxy on the server. Accepted: the
 management API becomes reachable from the administrators' network segment, protected by
 the UI password and the master key as before, and requests that match a Pass rule skip
 the WAF's later inspection modules. The loopback publish stays for the runbooks' API calls
-and as the way in if the WAF is unavailable. Open until run: the administrators' range,
-and which of the two WAF layouts carries it.
+and as the way in if the WAF is unavailable. The owner chose the dedicated server policy
+on its own virtual IP over an entry on the shared policy (2026-12-17), so Monitor Mode,
+`chunk-encoding` and HSTS for this name touch no other system. Open until run: the
+administrators' range and the second virtual IP.
