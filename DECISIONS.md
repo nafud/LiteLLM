@@ -568,3 +568,10 @@ and as the way in if the WAF is unavailable. The owner chose the dedicated serve
 on its own virtual IP over an entry on the shared policy (2026-12-17), so Monitor Mode,
 `chunk-encoding` and HSTS for this name touch no other system. Open until run: the
 administrators' range and the second virtual IP.
+
+Amended 2026-12-17 (7): after reading the WAF build of amendment 6 the owner asked for
+the direct layout instead: no loopback publication, port 4000 published on the host
+address, firewalld limiting it to the administrator's workstation (docs/08 §8.8). This
+is option B, rejected in amendment 6 because the admin credentials cross the network in
+plain HTTP; the cost was restated to the owner with the commands. Not run yet; §8.7
+stays written as the encrypted alternative.

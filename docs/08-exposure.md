@@ -740,6 +740,59 @@ outside the range, `/ui/` must give the WAF's block page and one `URL Access Vio
 row in the attack log, while `/health/liveliness` still answers; this replaces the
 `/ui/` line of §8.4 step 5, which expected the block for every client.
 
+## 8.8 Direct access to the admin UI on the host address (requested 2026-12-17)
+
+The owner's instruction after reading §8.7: drop the loopback publication used by the SSH
+tunnel and publish port 4000 on the host address instead. This is option B of §8.7's
+table. It is recorded as requested, with its cost stated: the path from the
+administrator's workstation to the server is plain HTTP, so the UI password, the session
+token (admin rights) and the master key in any API call made this way cross the internal
+network unencrypted. What limits it is firewalld (port 4000 accepted from the
+administrator's address only) and the network between the two.
+
+Checked before proposing:
+
+- The login works on a direct address without `PROXY_BASE_URL`: `get_custom_url()` falls
+  back to the request's base URL, and a request sent to `http://192.0.2.10:4000` yields
+  the base URL `http://192.0.2.10:4000/` (reproduced with the same web server version).
+  `PROXY_BASE_URL` must therefore stay unset in this layout; it belongs to §8.7 only.
+- Nothing inside the stack uses the loopback publication: Open WebUI calls
+  `http://litellm:4000/v1` on the backend network and the unit's health check runs inside
+  the container. The runbooks' `http://127.0.0.1:4000` (docs/04, docs/05, docs/07) become
+  `http://192.0.2.10:4000`, which answers from the server itself because firewalld does
+  not filter the loopback interface (§8.3).
+- The address for the firewalld rule is the one the server sees, read from the SSH
+  session (`$SSH_CONNECTION`), not from a list.
+
+Admin account, in the SSH session from the administrator's workstation:
+
+```bash
+A=${SSH_CONNECTION%% *}; echo "$A"
+sudo firewall-cmd --permanent --zone=public --add-rich-rule="rule family=\"ipv4\" source address=\"$A/32\" port port=\"4000\" protocol=\"tcp\" accept"
+sudo firewall-cmd --reload && sudo firewall-cmd --zone=public --list-rich-rules
+```
+
+Service account:
+
+```bash
+llmgw$ cd /opt/llm-gateway/litellm && cp -p llmgw-litellm.container ~/llmgw-litellm.container.before-8.8
+llmgw$ sed -i 's|^PublishPort=127\.0\.0\.1:4000:4000$|PublishPort=192.0.2.10:4000:4000|' llmgw-litellm.container
+llmgw$ diff ~/llmgw-litellm.container.before-8.8 llmgw-litellm.container        # one changed line
+llmgw$ /usr/libexec/podman/quadlet --user --dryrun 2>&1 | grep -c -- '192.0.2.10:4000:4000'   # 1
+llmgw$ systemctl --user daemon-reload && systemctl --user restart llmgw-litellm.service
+llmgw$ podman ps --format '{{.Names}} {{.Status}}'                                # five, healthy
+llmgw$ podman port litellm                                                        # 4000/tcp on 192.0.2.10:4000 and 192.0.2.10:8443, no 127.0.0.1
+llmgw$ curl -sS http://192.0.2.10:4000/health/liveliness                          # "I'm alive!"
+```
+
+Workstation: `Test-NetConnection 192.0.2.10 -Port 4000` must report
+`TcpTestSucceeded : True`, then `http://192.0.2.10:4000/ui` in the browser. If the test
+fails while the server-side `curl` answers and the rule is listed, a network firewall
+between the workstation and the server does not pass port 4000; that is outside the host.
+
+Status: commands given 2026-12-17, not run. The unit in `deploy/` keeps the loopback line
+and the `PROXY_BASE_URL` line of §8.7 until the owner has run one of the two layouts.
+
 ## Results
 
 **2026-09-18, server side (§8.3 then §8.2), all as expected.** The three files were
