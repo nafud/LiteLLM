@@ -106,7 +106,7 @@ the server for a new provider key), commit, `scp` and install the file as `llmgw
 is accepted, but LiteLLM sets its `response_cost` to None (1.100.1 `litellm_logging.py`,
 "not found in completion cost map"), so budgets do not see it; state
 `input_cost_per_token` and `output_cost_per_token` in the entry instead, as the
-`nemotron-3-super` entry does, so spend accounting does not depend on the map.
+`nemotron-3-ultra` entry does, so spend accounting does not depend on the map.
 
 ## 6.6 Onboarding a client
 

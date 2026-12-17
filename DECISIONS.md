@@ -435,6 +435,18 @@ software; LiteLLM's default retries (two in the OpenAI client, wrapped by the ro
 stay, they got calls through gaps in a saturated pool. The users' key lists
 `nemotron-3-super` alone; `mock-echo` stays out (D-29). Removal path in docs/05 §5.7a.
 
+Amended 2026-12-17: the provider withdrew `nvidia/nemotron-3-super-120b-a12b:free`
+without notice (404 "This model is unavailable for free"; the model continues as a paid
+one served by another host). Options read from the provider's API the same day and put
+to the owner: another free endpoint, the paid endpoint, or the Gemini key of D-29. The
+owner chose the free `nvidia/nemotron-3-ultra-550b-a55b:free`, public name
+`nemotron-3-ultra`: same vendor and host (NVIDIA), text only, 1M context. Everything
+else in the amendment above is unchanged: testing only, two third parties in the data
+path, free-tier inputs may be used for training, the account's request limits. The id
+is absent from the cost map shipped with 1.100.4 as well, so the entry keeps the
+explicit `0` prices. The users' key lists `nemotron-3-ultra` alone. A free endpoint can
+disappear again the same way (docs/09 R-07); the lasting answer is the D-29 key.
+
 ## D-32 Open WebUI deployment parameters
 Decided 2026-09-17, all in `deploy/opt/openwebui/llmgw-openwebui.container`. Image
 `v0.11.3` pinned by linux/amd64 digest, no cosign signature published (digest pin like
@@ -451,7 +463,7 @@ the first start, docs/07 §7.5). `ENABLE_PERSISTENT_CONFIG=false`: every setting
 and the env file and the admin panel cannot change them across restarts, the same
 principle as `STORE_MODEL_IN_DB=False`. `OFFLINE_MODE=true` on the Internal network.
 One LiteLLM virtual key for the front-end (alias `openwebui`, `gemini-2.5-flash` only,
-or `nemotron-3-super` while the D-31 amendment applies; monthly budget); per-person
+or the testing model of the D-31 amendments, `nemotron-3-ultra` since 2026-12-17; monthly budget); per-person
 accounting through `X-OpenWebUI-User-Id` mapped by LiteLLM's `user_header_name` to
 `end_user`; the opaque id rather than the e-mail because LiteLLM
 also copies the value into the OpenAI `user` field, which some providers accept (Gemini

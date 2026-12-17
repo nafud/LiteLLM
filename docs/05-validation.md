@@ -277,8 +277,21 @@ front-end shows as an empty reply rather than an error; noted for the front-end
 hardening list. Phase 7 is closed for the testing provider; the Gemini steps stay for
 the paid phase.
 
+Replaced 2026-12-17 (D-31, second amendment): the provider withdrew the free endpoint;
+the first chat that day returned its 404 "This model is unavailable for free" (docs/09).
+The entry is now `nemotron-3-ultra`
+(`openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`, served by NVIDIA according to the
+endpoint listing read that day; text only, 1M context, 65k output tokens, uptime 100 %
+over the last 30 minutes and 83.8 % over the last day). Same account, same key, same
+limits. Run on the server: the two names replaced in `config.yaml` in place (the diff
+showed the model name, the model id and three comment lines), restart, `/v1/models`
+`['gemini-2.5-flash', 'nemotron-3-ultra', 'mock-echo']`; step 3 with the new name
+answered `nemotron-3-ultra | Hello Jane Doe`; step 4 with `["nemotron-3-ultra"]`
+answered `['nemotron-3-ultra'] openwebui`. The steps and results above keep the name
+that was in use when they were run.
+
 Reverting to Gemini later: steps 2 and 3 above with the Gemini key, then `/key/update`
-with `["gemini-2.5-flash"]`; the `nemotron-3-super` entry and `OPENROUTER_API_KEY` line
+with `["gemini-2.5-flash"]`; the `nemotron-3-ultra` entry and `OPENROUTER_API_KEY` line
 are removed when the account is closed.
 
 Limits to state to users (D-29): the guardrail scans only the text parts of a message

@@ -3,7 +3,7 @@
 Users never get the LiteLLM admin UI. They get Open WebUI (chosen in D-30), one more
 rootless container on the same host, whose only model source is LiteLLM on the internal
 network. Prerequisite: docs/05 §5.7 passed, because the front-end's virtual key lists
-`gemini-2.5-flash` only (§5.7a and `nemotron-3-super` while the Gemini key is missing).
+`gemini-2.5-flash` only (§5.7a and the testing model, `nemotron-3-ultra` since 2026-12-17, while the Gemini key is missing).
 The container work takes about an hour; what remains afterwards is exposure (TLS, DNS
 name, firewalld), which is §7.8 and D-10.
 

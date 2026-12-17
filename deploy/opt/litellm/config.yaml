@@ -18,8 +18,8 @@ model_list:
       api_key: os.environ/GEMINI_API_KEY
 
   # TESTING PROVIDER until the Gemini key exists (D-31, amended 2026-09-17): OpenRouter's
-  # free endpoint of NVIDIA's Nemotron 3 Super 120B, served by NVIDIA (read from
-  # openrouter.ai/api/v1/models/.../endpoints on 2026-09-17; text only, 262k context).
+  # free endpoint of NVIDIA's Nemotron 3 Ultra 550B, served by NVIDIA (read from
+  # openrouter.ai/api/v1/models/.../endpoints on 2026-12-17; text only, 1M context).
   # Chosen after Google's free Gemma endpoint answered 429 "rate-limited upstream" on most
   # calls, retries included (docs/05 §5.7a). Free tier: 20 requests per minute, 50 per day
   # for the whole account. Test data only. The id is not in the cost map shipped with
@@ -30,9 +30,9 @@ model_list:
   # The OpenAI 'user' field (the Open WebUI user id, see general_settings) is not among the
   # parameters LiteLLM sends to OpenRouter and drop_params removes it (verified by capturing
   # the outbound request of 1.100.1: body keys model, messages, usage only).
-  - model_name: nemotron-3-super
+  - model_name: nemotron-3-ultra
     litellm_params:
-      model: openrouter/nvidia/nemotron-3-super-120b-a12b:free
+      model: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
       api_key: os.environ/OPENROUTER_API_KEY
       input_cost_per_token: 0
       output_cost_per_token: 0
@@ -105,7 +105,7 @@ general_settings:
   # (verified in 1.100.1 proxy/litellm_pre_call_utils.py get_user_from_headers). The
   # value is also copied into the OpenAI 'user' field; Gemini does not accept that field
   # and drop_params removes it; LiteLLM sends it only to OpenAI's own models, so it is
-  # dropped for OpenRouter too (verified, see the nemotron-3-super entry). It never leaves the
+  # dropped for OpenRouter too (verified, see the nemotron-3-ultra entry). It never leaves the
   # gateway.
   user_header_name: X-OpenWebUI-User-Id
   # Behind the WAF (docs/08): the client address recorded with each request
