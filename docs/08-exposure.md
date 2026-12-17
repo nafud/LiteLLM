@@ -7,7 +7,9 @@ name was added on request on 2026-09-18, docs/05 §5.10). The WAF is the reverse
 it holds the certificate, terminates the TLS and forwards to the server over plain HTTP
 on the WAF-to-server leg, which firewalld restricts to the WAF's address. For LiteLLM the
 WAF passes the inference paths only (`/v1/chat/completions`, `/v1/models`, ...); the
-admin UI and the management API stay on the SSH tunnel. Nothing new runs on the server.
+admin UI and the management API stay on the SSH tunnel (changed on request on 2026-12-17:
+§8.7 opens them through the WAF to the administrators' addresses only). Nothing new runs
+on the server.
 
 Addresses: server `192.0.2.10`; WAF address `192.0.2.100`, meaning the FortiWeb interface
 from which it opens the connections to the server (in Reverse Proxy mode the source of the
@@ -588,6 +590,115 @@ Compression, page 570) is what put the WAF's zstd path on the response. The dedi
 virtual IP is allocated; the same X-header rule is what `use_x_forwarded_for: true`
 in LiteLLM's config needs on `sp-litellm` (§8.1 steps 13 to 19).
 
+## 8.7 The admin UI through the WAF, without the tunnel (2026-12-17)
+
+Requested by the owner: reach the LiteLLM admin UI from the browser without
+`ssh -L 4000:127.0.0.1:4000`. Options considered, each checked against the sources named:
+
+| Option | What it takes | Verdict |
+|---|---|---|
+| A. Through the WAF as `https://litellm.example.org/ui`, admin paths passed for the administrators' source addresses only | one more URL access rule on the LiteLLM policy; `PROXY_BASE_URL` in the unit | **chosen** |
+| B. Publish port 4000 on the server address for the admin workstations, plain HTTP | one `PublishPort`, one firewalld rich rule | rejected: the UI password, and the session token that carries admin rights, would cross the network unencrypted |
+| C. TLS on LiteLLM itself (`--ssl_certfile_path`, `--ssl_keyfile_path`) and a direct port | certificate and private key on the server | rejected: LiteLLM has one listener, so Open WebUI's `http://litellm:4000/v1`, the WAF pool member and both health checks would all have to change to HTTPS with it, and the admin path would bypass the WAF |
+| D. A TLS-terminating proxy container on the server for the admin UI | a sixth service, a certificate, a port | rejected: a second reverse proxy next to the one that exists (D-33) |
+
+Why A is sound, from the sources:
+
+- FortiWeb 7.6.7 Administration Guide, "Restricting access based on specific URLs"
+  (page 768): a URL access rule matches on `Host:`, URL and "the origin of the request",
+  and the guide's own example is this case ("access to administrative panels ... should
+  only be allowed if the client's source IP address is an administrator's computer").
+  A condition entry has Source Address, Source Address Type `IPv4/IPv6 / IP Range`
+  (a single address or a range written `192.0.2.1-192.0.2.255`) and the URL pattern; the
+  condition is met when the request matches "both the regular expression ... and source
+  IP address". Several entries in one rule are alternatives: the CLI Reference's example
+  for `waf url-access url-access-rule` (page 669) puts `/admin.php` and
+  `statistics.php*` as two entries of one rule. Rules at the top of the policy have
+  priority and the first one matched decides (guide, troubleshooting: "URL access rules
+  may be skipped by previous rule if previous rule has been matched").
+- Action Pass "can disable all security features after Global Object White List & URL
+  Access" (guide, "Why doesn't a WAF protection module work?"). For the admin rule that is
+  accepted: `wpp-litellm` carries no signature set (step 18) and the management API is
+  JSON under LiteLLM's own authentication.
+- URL Access uses the "source IP address of the client depending on your configuration of
+  X-header rules" (guide, Sequence of scans). The X-header rule on this profile therefore
+  keeps **Use X-Header to Identify Original Client's IP off**: the clients connect to the
+  WAF directly, and with that option on a client could name an administrator's address in
+  a header of its own (the guide's caution on forgery). Add X-Forwarded-For stays on.
+- "This setting will be ignored if Monitor Mode ... is enabled" (same page): the policy
+  that serves `litellm.example.org` must have Monitor Mode off, as step 19 already says.
+- LiteLLM 1.100.1, `proxy_server.py` `login_v2`: the UI posts the credentials to
+  `/v2/login` and navigates to the returned `redirect_url`, which `get_custom_url()`
+  builds from `PROXY_BASE_URL` when set and from the request's base URL otherwise. The
+  web server's default trusts forwarded headers from 127.0.0.1 only, and behind
+  rootlessport the peer is the container's own address, so without the variable the URL
+  is `http://litellm.example.org/ui?login=success` (Results, 2026-12-17) and the login
+  would end on a port the WAF does not serve. Hence `PROXY_BASE_URL` in the unit.
+- The session cookie `token` is set without the Secure attribute
+  (`set_cookie(key="token", value=jwt_token)`), and the UI needs to read it from script.
+  The WAF policy has no HTTP service, so nothing answers on port 80 for this name; Add
+  HSTS Header on a dedicated policy makes the browser refuse `http://` for it as well.
+
+**WAF objects.** The LiteLLM name has no policy yet (steps 13 to 19 are open), so this is
+built together with them. Step 17 becomes three rules in `uap-litellm`, in this order:
+
+1. `uar-litellm-allow`, Action Pass: the three inference conditions of step 17, unchanged,
+   no source check. Developers' tools from any address.
+2. `uar-litellm-admin`, Action Pass: one condition per administrator address or range,
+   each with Source Address on, Source Address Type `IPv4/IPv6 / IP Range`, the address
+   or `first-last` range, URL Type Regular Expression, URL Pattern `^/`, Meet this
+   condition if the request matches.
+3. `uar-litellm-deny`, Action Alert & Deny, Severity Medium, condition `^/`.
+
+Two layouts carry these objects; the choice is the owner's and depends on what the WAF
+has:
+
+- **Dedicated policy**, steps 13 to 16, 18 and 19 as written: a second virtual IP,
+  `sp-litellm`, Monitor Mode off, `chunk-encoding enable` for streaming, Add HSTS Header
+  on; the A record points at the new address. Nothing on the shared policy changes.
+- **Entry on the shared policy** (`InternalSystemsPolicy`), the way Open WebUI was
+  added: server pool `192.0.2.10_8443` (step 15 values), an HTTP content routing policy
+  of the same name with Match Object HTTP Host equal to `litellm.example.org`, added to
+  the server policy's HTTP Content Routing list with Inherit Web Protection Profile off
+  and Web Protection Profile `wpp-litellm`; the name added to the protected hostnames the
+  policy uses; the A record points at the existing virtual IP. Conditions: the
+  certificate the policy presents must carry the name (the curl test below shows it),
+  Monitor Mode is already Disabled there (Results, 2026-09-18), and `chunk-encoding` and
+  HSTS stay whatever that policy has (§8.6), which matters for streaming to developer
+  tools and not for the admin UI.
+
+**Server.** One line in the installed unit, `Environment=PROXY_BASE_URL=https://litellm.example.org`,
+after the WAF objects and the A record exist (until the name answers, a UI opened through
+the tunnel would call a name that does not). As the service account:
+
+```
+llmgw$ cd /opt/llm-gateway/litellm && cp -p llmgw-litellm.container ~/llmgw-litellm.container.before-8.7
+llmgw$ sed -i '/^Environment=LITELLM_DONT_SHOW_FEEDBACK_BOX=True$/a Environment=PROXY_BASE_URL=https://litellm.example.org' llmgw-litellm.container
+llmgw$ diff ~/llmgw-litellm.container.before-8.7 llmgw-litellm.container        # exactly one added line
+llmgw$ /usr/libexec/podman/quadlet --user --dryrun 2>&1 | grep -c -- '--env PROXY_BASE_URL=https://litellm.example.org'   # 1
+llmgw$ systemctl --user daemon-reload && systemctl --user restart llmgw-litellm.service
+llmgw$ podman ps --format '{{.Names}} {{.Status}}'                                # five, healthy
+llmgw$ curl -sS http://127.0.0.1:4000/.well-known/litellm-ui-config               # "proxy_base_url":"https://litellm.example.org"
+```
+
+The restart takes LiteLLM away for about a minute (start-up and migration check); chats in
+Open WebUI fail during it. Roll back by copying the saved file over the unit, then
+`daemon-reload` and restart.
+
+**Checks (workstation in the administrators' range).**
+
+```
+curl.exe -sS https://litellm.example.org/health/liveliness                       # "I'm alive!"
+curl.exe -sS -o NUL -w "%{http_code}\n" https://litellm.example.org/ui/          # 200
+curl.exe -sS https://litellm.example.org/.well-known/litellm-ui-config           # proxy_base_url is the https name
+```
+
+Then the browser: `https://litellm.example.org/ui`, sign in, the address bar ends on
+`https://litellm.example.org/ui/?login=success` and the pages load. From a machine
+outside the range, `/ui/` must give the WAF's block page and one `URL Access Violation`
+row in the attack log, while `/health/liveliness` still answers; this replaces the
+`/ui/` line of §8.4 step 5, which expected the block for every client.
+
 ## Results
 
 **2026-09-18, server side (§8.3 then §8.2), all as expected.** The three files were
@@ -919,6 +1030,28 @@ documented demonstration: the model reasons about `<CREDIT_CARD_1>` only, guesse
 brand wrong, and the number in the browser is LiteLLM's restore. Step 4 (the client
 address in the journal) waits on §8.6 item 1.
 
-Still to run: §8.6 with the WAF administrator, then the verifications it names; the
-dedicated `sp-openwebui` (Monitor Mode, HSTS); §8.1 steps 13 to 19 for LiteLLM and
-its A record.
+**2026-12-17, the admin UI without the tunnel (§8.7), sources and one reproduction.**
+Read for this: the FortiWeb 7.6.7 Administration Guide and the 7.6.7 CLI Reference (both
+from docs.fortinet.com, the pages cited in §8.7) and the LiteLLM 1.100.1 wheel from PyPI
+(`proxy_server.py`, `proxy/utils.py`, `proxy_cli.py`, the discovery endpoint and the
+bundled UI's login chunk). The CLI starts the web server with host, port and logging
+options only, so forwarded headers are handled with the server's defaults. Reproduction
+of what that means behind the WAF, on a test machine: a three-line Starlette app that
+returns `request.base_url`, served by uvicorn 0.33.0 and again by 0.58.0 (the two ends of
+the range the wheel allows), called from a non-loopback address with
+`Host: litellm.example.org` and `X-Forwarded-Proto: https`:
+
+```
+default settings                    http://litellm.example.org/
+FORWARDED_ALLOW_IPS = the peer      https://litellm.example.org/
+```
+
+So a login through the WAF would be sent to `http://`, and `PROXY_BASE_URL` is set in the
+unit. Trusting the header instead (the second line) was not chosen: LiteLLM sits on two
+container networks, the address rootlessport connects from is not recorded for it, the
+egress subnet is not pinned, and the WAF does not send the header until its X-header rule
+says so. Nothing of §8.7 is run yet.
+
+Still to run: §8.7 (WAF objects for LiteLLM with the admin rule, the A record, the unit
+line, the checks), which includes §8.1 steps 13 to 19 in one of its two layouts; §8.6
+with the verifications it names; the dedicated `sp-openwebui` (Monitor Mode, HSTS).

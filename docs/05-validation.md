@@ -289,6 +289,11 @@ products.
 
 ## 5.8 Admin UI
 
+*Changed 2026-12-17 (D-33 amendment 6, docs/08 §8.7):* once §8.7 is run, the UI is opened
+as `https://litellm.example.org/ui` from the administrators' addresses and the tunnel
+below is the fallback for when the WAF is unavailable. With `PROXY_BASE_URL` set, a UI
+opened through the tunnel sends its API calls to the WAF name.
+
 `http://127.0.0.1:4000/ui` via an SSH tunnel from the workstation
 (`ssh -L 4000:127.0.0.1:4000 sysadmin@192.0.2.10`, kept open in its own window; the
 server's `AllowTcpForwarding` must permit local forwarding, `sudo sshd -T | grep -i

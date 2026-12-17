@@ -548,3 +548,21 @@ encoding-specific path, whatever the WAF's zstd handling turns out to be; and th
 takes effect on the next restart without touching a device shared with other systems.
 The behaviour is reported to the WAF administrator all the same: every other origin
 behind `InternalSystemsPolicy` that answers zstd is cut the same way.
+
+Amended 2026-12-17 (6), on the owner's request: the LiteLLM admin UI is reached through
+the WAF as `https://litellm.example.org/ui`, and the SSH tunnel stops being the way in.
+The WAF policy for that name passes the inference paths to every client and everything
+else to the administrators' source addresses only, by a source-address condition in a URL
+access rule (the case the FortiWeb guide itself describes for administrative panels);
+all other clients get the block page as before. The unit gains
+`PROXY_BASE_URL=https://litellm.example.org`, because behind a TLS-terminating proxy
+whose forwarded headers the web server does not trust, 1.100.1 would send the browser to
+`http://` after the login (docs/08 §8.7 and Results, 2026-12-17). Rejected: a plain-HTTP
+port for the admin workstations (credentials and an admin session token in clear), TLS on
+LiteLLM's single listener (every internal consumer would have to follow, and the admin
+path would bypass the WAF), a second reverse proxy on the server. Accepted: the
+management API becomes reachable from the administrators' network segment, protected by
+the UI password and the master key as before, and requests that match a Pass rule skip
+the WAF's later inspection modules. The loopback publish stays for the runbooks' API calls
+and as the way in if the WAF is unavailable. Open until run: the administrators' range,
+and which of the two WAF layouts carries it.
