@@ -125,6 +125,14 @@ is accepted, but LiteLLM sets its `response_cost` to None (1.100.1 `litellm_logg
   the system prompt is not analysed, and on 1.100.4 streamed requests on this route to
   a non-Anthropic model are not logged (R-17). Not for hand-out before the provider
   decision (R-07) and the release move (plan step 9).
+  In the admin panel: create the person under Internal Users with the role Internal
+  User (View Only), then the key with Owned By "Another User", Key Type "AI APIs", the
+  models named, expiry and limits set. A user made in the panel has the personal model
+  list `no-default-models`: either the key is created under a team that holds the
+  models (the designed way for a group of developers) or the marker is replaced by the
+  model in the user's settings; otherwise every call ends in a 403 (docs/09, last
+  sections). Before first use the developer checks `/status` in the CLI: the gateway
+  address and `ANTHROPIC_AUTH_TOKEN` must be shown, not a vendor account.
   Workstation prerequisite, met on 2026-12-17: the organisation's web filter blocks the
   download of the CLI binary by policy ("File Transfer Blocked"), so a developer's
   workstation needs the CLI approved and delivered through the organisation's software
