@@ -693,6 +693,21 @@ are off, or is denied by the last rule, so a constraints profile or a signature 
 selected here would never be applied. This replaces step 18's clone of `wpp-openwebui`
 and the reuse of `hpc-openwebui` named before step 13.
 
+**Order of work and the administrators' address (added 2026-12-17).** The address to
+put into `uar-litellm-admin` is the one the WAF sees, which is not necessarily the one
+the workstation shows (address translation on the way). It is read from the WAF instead
+of being taken from a list: build `uap-litellm` with `uar-litellm-allow` and
+`uar-litellm-deny` only, finish rows 9 to 11, request `/ui/` from the administrator's
+workstation, and read the Source of the `URL Access Violation` row in Log & Report > Log
+Access > Attack. That request doubles as the proof that the deny rule works. Then create
+`uar-litellm-admin` with that address and move it between the other two. Until the A
+record exists the name is tested without it (the workstation's hosts file is not edited):
+
+```
+curl.exe -sS --resolve litellm.example.org:443:<second virtual IP> https://litellm.example.org/health/liveliness
+curl.exe -sS -o NUL -w "%{http_code}\n" --resolve litellm.example.org:443:<second virtual IP> https://litellm.example.org/ui/
+```
+
 **Server.** One line in the installed unit, `Environment=PROXY_BASE_URL=https://litellm.example.org`,
 after the WAF objects and the A record exist (until the name answers, a UI opened through
 the tunnel would call a name that does not). As the service account:
