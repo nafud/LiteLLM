@@ -32,7 +32,7 @@ Malware and DSE "Kernel Not Supported", pmd log "KM is loaded? false", BPF colle
 disabled by policy); resolved in the Cortex console, either by the content update that
 adds kernel `6.12.0-211` or by enabling the Km-to-BPF fallback in the agent settings
 profile. Nothing on the host changes it. Still open on 2026-12-17 with agent
-9.4.0.470 on the same kernel (docs/09 R-14).
+9.4.0.470 on the same kernel (docs/09 R-16).
 
 ## 2.0 Hostname
 

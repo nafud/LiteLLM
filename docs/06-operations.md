@@ -116,6 +116,15 @@ is accepted, but LiteLLM sets its `response_cost` to None (1.100.1 `litellm_logg
   own key and budget the same way.
 - Developer tools (OpenCode, Claude Code): one virtual key per developer, scoped
   `models`, `max_budget` and `budget_duration`; hand out via the password manager.
+  Claude Code uses the Anthropic-format route: `ANTHROPIC_BASE_URL` (gateway address,
+  no `/v1`), `ANTHROPIC_AUTH_TOKEN` (the virtual key), `ANTHROPIC_MODEL` and the three
+  `ANTHROPIC_DEFAULT_*_MODEL` variables (a gateway model name),
+  `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, in the `env` block of the user's
+  `~/.claude/settings.json`. Tested locally on 2026-12-17 (docs/09, last section):
+  prompts and tool results are masked, answers and written files keep the placeholders,
+  the system prompt is not analysed, and on 1.100.4 streamed requests on this route to
+  a non-Anthropic model are not logged (R-17). Not for hand-out before the provider
+  decision (R-07) and the release move (plan step 9).
 
 ## 6.7 Incident basics
 
