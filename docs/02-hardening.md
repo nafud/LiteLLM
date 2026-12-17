@@ -31,7 +31,8 @@ the agent's kernel module is not loaded on the new kernel (`cytool status`: Anti
 Malware and DSE "Kernel Not Supported", pmd log "KM is loaded? false", BPF collection
 disabled by policy); resolved in the Cortex console, either by the content update that
 adds kernel `6.12.0-211` or by enabling the Km-to-BPF fallback in the agent settings
-profile. Nothing on the host changes it.
+profile. Nothing on the host changes it. Still open on 2026-12-17 with agent
+9.4.0.470 on the same kernel (docs/09 R-14).
 
 ## 2.0 Hostname
 
@@ -256,7 +257,7 @@ will boot and record the XDR agent's state for comparison:
 ```bash
 sudo grubby --default-kernel                  # /boot/vmlinuz-6.12.0-211.54.1.el10_2.x86_64
 sudo /opt/traps/bin/cytool runtime query      # note the values
-sudo needs-restarting -r; echo "rc=$?"        # 1 = reboot required, expected here
+sudo dnf needs-restarting -r; echo "rc=$?"    # 1 = reboot required, expected here
 sudo systemctl reboot
 ```
 

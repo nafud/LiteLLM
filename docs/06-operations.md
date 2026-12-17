@@ -142,8 +142,10 @@ Satellite flags for this host:
 2. Take a VM snapshot.
 3. `sudo dnf upgrade`, read the transaction summary (kernel, selinux-policy, podman,
    crun, systemd, glibc, openssh are the packages that matter), confirm.
-4. If `sudo needs-restarting -r` returns 1, reboot in a window: `sudo systemctl reboot`.
-   Otherwise `sudo needs-restarting` lists the services to restart; the containers are
+4. If `sudo dnf needs-restarting -r` returns 1, reboot in a window: `sudo systemctl
+   reboot`. (The standalone `needs-restarting` command is not installed on this host;
+   the `dnf` subcommand is, checked 2026-12-17.) A new kernel always means a reboot.
+   Otherwise `sudo dnf needs-restarting` lists the services to restart; the containers are
    restarted only if `podman`, `crun`, `conmon` or `netavark` changed
    (`llmgw$ systemctl --user restart llmgw-litellm.service` etc., one at a time,
    watching `podman ps` health).
