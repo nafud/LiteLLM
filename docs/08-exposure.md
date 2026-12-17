@@ -790,7 +790,11 @@ Workstation: `Test-NetConnection 192.0.2.10 -Port 4000` must report
 fails while the server-side `curl` answers and the rule is listed, a network firewall
 between the workstation and the server does not pass port 4000; that is outside the host.
 
-Status: commands given 2026-12-17, not run, and **not the chosen route**. The owner
+Status (last update 2026-12-17): the owner asked a third time for exactly this change,
+the binding moved from the loopback address to the host address, so the commands above
+are the ones to run; not run yet. The paragraph below records the exchange in between.
+
+Earlier the same day: commands given, not run, and **not the chosen route**. The owner
 clarified the same day that plain HTTP was meant for the leg behind the WAF ("it will
 pass the WAF at the end either way"). A browser on this layout does not pass the WAF at
 all, so the route is §8.7. The server side of §8.7 has existed since 2026-09-18: LiteLLM

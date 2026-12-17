@@ -578,3 +578,6 @@ stays written as the encrypted alternative.
 Clarified by the owner the same day: plain HTTP was meant behind the WAF, so the route
 is §8.7 after all and §8.8 is not run. The loopback publication is removed as the last
 step, once the UI works through the WAF (docs/08 §8.8, end).
+Final word of the owner the same day: only the binding is to change, from the loopback
+address to the host address (docs/08 §8.8 as first written). Commands given again; the
+WAF objects of §8.7 are not being built now.
