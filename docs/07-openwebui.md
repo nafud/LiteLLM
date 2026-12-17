@@ -215,6 +215,43 @@ each becomes an entry in `DECISIONS.md` when it is acted on:
   text the restored values: LiteLLM restores the answer content only. Not a defect;
   the users see how their prompt left the organisation.
 
+## 7.9 Model settings in the admin panel: placeholder instruction, visibility
+
+Added 2026-12-17 (D-34). Two settings live in Open WebUI's database, per model, and are
+made in the browser by the admin: Admin Panel, Settings, Models, the pencil in the
+model's row.
+
+**Placeholder instruction.** The provider's model receives `<PERSON_1>` where the user
+wrote a name. A model that recognises this as a placeholder may ask the user for the
+real value instead of answering (seen with `nemotron-3-ultra`, docs/09). The model's
+System Prompt (under Model Params) therefore carries one line, then Save & Update:
+
+```
+Some values in this conversation have been replaced with privacy placeholders written in angle brackets, for example <PERSON_1> or <EMAIL_ADDRESS_2>. Each placeholder stands for a real value that is put back automatically after you answer. Treat every placeholder as if it were the real value: use it in your answer exactly as written and never ask the user for the real value.
+```
+
+Before installing or changing the wording, run it through the guardrail and through
+the model (service account, `MASTER_KEY` and `BASE` as in §7.4, the text in `SYS`):
+
+```bash
+llmgw$ python3 -c 'import json,sys; print(json.dumps({"guardrail_name":"presidio-pii","text":sys.argv[1]}))' "$SYS" | curl -sS -X POST $BASE/guardrails/apply_guardrail -H "Authorization: Bearer $MASTER_KEY" -H "Content-Type: application/json" -d @- | python3 -c 'import sys,json; t=json.load(sys.stdin)["response_text"]; print("UNCHANGED" if t==sys.argv[1] else "CHANGED: "+t)' "$SYS"
+llmgw$ python3 -c 'import json,sys; print(json.dumps({"model":"nemotron-3-ultra","messages":[{"role":"system","content":sys.argv[1]},{"role":"user","content":"Write a two-sentence thank-you note to Jane Doe and tell her I will email her at jane.doe@example.com tomorrow."}]}))' "$SYS" | curl -sS $BASE/v1/chat/completions -H "Authorization: Bearer $MASTER_KEY" -H "Content-Type: application/json" -d @- | python3 -c 'import sys,json; print(json.load(sys.stdin)["choices"][0]["message"]["content"].strip())'
+```
+
+Expected: `UNCHANGED` (the analyzer finds nothing to mask in the instruction itself),
+then the note with the name and the address written out. Open WebUI applies a model's
+system prompt once per request and puts it in front of a system prompt the user sets
+(0.11.3 and 0.12.5 `routers/openai.py`, `utils/misc.py`), so a user's own prompt does
+not remove it. It covers the browser only: a program that calls LiteLLM with its own
+key sends the line itself (docs/06 §6.6). Every model added later gets the same line.
+
+**Visibility.** A model without saved settings is shown to admins only (0.11.3
+`utils/models.py`: "only admins can see unconfigured models"), and saving the settings
+creates them as Private, visible to the admin who saved. Ordinary users see a model
+after Make Public in its row (every signed-in account; accounts are created by the
+admin only, §7.6) or after an access grant to a group. Decide this when the first user
+account is created.
+
 ## Results
 
 2026-09-17, run in the order above, without the Gemini key (§5.7 not yet run, so the
@@ -259,3 +296,10 @@ domain controllers' issuing CA goes on the server as a file for `LDAP_CA_CERT_FI
 with certificate validation on. Facts to collect: the controllers' names, the network
 path from 192.0.2.10 on 636, the bind account DN, the search base and gating group,
 `sAMAccountName` versus `userPrincipalName`, `mail` populated, and one test account.
+
+2026-12-17, §7.9: both checks pass on the server (`UNCHANGED`; "Thank you, Jane Doe,
+for your help and support. I will follow up with an email to jane.doe@example.com
+tomorrow."). Instruction saved on `nemotron-3-ultra` in the admin panel; a new chat in
+the browser returns the note with name and address, the reasoning block shows that the
+model worked with `<PERSON_1>` and `<EMAIL_ADDRESS_2>` and "will just write the note
+directly". Visibility left Private: the admin is the only account.

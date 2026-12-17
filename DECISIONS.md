@@ -597,3 +597,21 @@ Run 2026-12-17: binding changed; the UI is reached as `http://192.0.2.10:8443/ui
 the administrator's workstation only (firewalld), because the network passes 8443 and
 not 4000 (docs/08 Results). `PROXY_BASE_URL` removed from the repository unit; it was
 never installed.
+
+## D-34 The model is told about the placeholders; the instruction is set in the front-end
+Decided 2026-12-17. A model that recognises `<PERSON_1>` as a placeholder can refuse to
+work with it and ask for the real value; `nemotron-3-ultra` did so in the first browser
+chat. One line in the model's system prompt says that placeholders stand for real
+values, are restored afterwards and are to be used as written (text in docs/07 §7.9).
+Verified on the server before installing: the guardrail returns the line unchanged, and
+with it the model writes the requested text. Where it is set, checked on a local
+LiteLLM 1.100.4 with a capture server: LiteLLM's prompt management (`prompts:` with
+`prompt_integration: dotprompt` and `prompt_id` on the model entry) put the line into
+every request twice and its `dotprompt/` model prefix failed with "Unmapped LLM
+provider", so it is not used; a custom callback would be own code inside the gateway
+for one line of text and was not built. Open WebUI's per-model system prompt is applied
+once and ahead of a user's own prompt (0.11.3 and 0.12.5 source), is a database
+setting made in the admin panel and survives updates with the database. Accepted
+limit: it covers browser users only; a program calling LiteLLM directly sends the line
+itself. Recorded with it: models are visible to ordinary users only after Make Public
+or a group grant in the same panel (docs/07 §7.9).
