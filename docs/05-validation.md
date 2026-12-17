@@ -6,7 +6,7 @@ admin account or the `llmgw` session; `podman` commands need the `llmgw` session
 
 ```bash
 export MASTER_KEY="$(sudo grep '^LITELLM_MASTER_KEY=' /opt/llm-gateway/litellm/litellm.env | cut -d= -f2-)"   # as llmgw: without sudo
-export BASE=http://127.0.0.1:4000
+export BASE=http://192.0.2.10:4000     # until 2026-12-17: http://127.0.0.1:4000 (docs/08 §8.8)
 ```
 
 ## 5.1 Health
@@ -293,6 +293,10 @@ products.
 as `https://litellm.example.org/ui` from the administrators' addresses and the tunnel
 below is the fallback for when the WAF is unavailable. With `PROXY_BASE_URL` set, a UI
 opened through the tunnel sends its API calls to the WAF name.
+
+*Changed again 2026-12-17 (docs/08 §8.8, run):* the loopback publication is gone and the
+UI is opened directly as `http://192.0.2.10:8443/ui` from the administrator's workstation;
+the tunnel described below no longer works and is kept as a record.
 
 `http://127.0.0.1:4000/ui` via an SSH tunnel from the workstation
 (`ssh -L 4000:127.0.0.1:4000 sysadmin@192.0.2.10`, kept open in its own window; the

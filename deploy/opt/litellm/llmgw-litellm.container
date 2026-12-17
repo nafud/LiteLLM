@@ -34,30 +34,23 @@ Environment=LITELLM_LOG=INFO
 Environment=NO_DOCS=True
 Environment=NO_REDOC=True
 Environment=LITELLM_DONT_SHOW_FEEDBACK_BOX=True
-# Public base URL, for the admin UI behind the WAF (docs/08 §8.7, D-33 amendment 6).
-# After a UI login 1.100.1 answers /v2/login with a redirect_url built by get_custom_url():
-# PROXY_BASE_URL when set, else the request's base URL, and the UI navigates there. Behind
-# the WAF uvicorn receives plain HTTP from a peer it does not trust for X-Forwarded-Proto
-# (its default trusts 127.0.0.1 only; the peer is the container's own address, the
-# rootlessport effect of D-33 amendment 4), so the base URL would be
-# http://litellm.example.org/ and the browser would leave HTTPS for a port the WAF does not
-# serve (reproduced with uvicorn 0.33.0 and 0.58.0, docs/08 Results). The UI also takes
-# this value as the base of its API calls (/.well-known/litellm-ui-config), so a UI opened
-# through the loopback tunnel calls the WAF name from then on. The API on 127.0.0.1:4000
-# is unaffected (the runbooks' curl calls with BASE=http://127.0.0.1:4000).
-Environment=PROXY_BASE_URL=https://litellm.example.org
+# PROXY_BASE_URL is deliberately not set: the admin UI is opened on the host address
+# (docs/08 §8.8), where the login redirect is built from the request itself. The variable
+# belongs to the WAF layout of docs/08 §8.7 only, which is designed but not built.
 # Configuration, read-only, private SELinux label (ignored while SELinux is disabled).
 Volume=/opt/llm-gateway/litellm/config.yaml:/app/config.yaml:ro,Z
 Tmpfs=/tmp
-# Published twice: on the loopback for the runbooks' API calls and the fallback tunnel
-# (docs/05 §5.8), and on the host address for the WAF, which serves litellm.example.org
-# from here over plain HTTP (D-33, docs/08). Host port 8443 because the path between the
-# WAF and this host passes 443, 8080 and 8443 only (tested 2026-09-18, docs/08 Results);
-# the container port stays 4000. firewalld accepts 8443 from the WAF address 192.0.2.100
-# only (docs/08 §8.3), and the WAF passes the /v1/ inference paths to every client and
-# the admin UI to the administrators' addresses only (docs/08 §8.1 step 17, §8.7). Until
-# docs/08 §8.2 was run the second line was absent (loopback only, D-10).
-PublishPort=127.0.0.1:4000:4000
+# Published twice on the host address, plain HTTP both times, container port 4000:
+# - 8443: the port the network passes. From the WAF (192.0.2.100, for litellm.example.org,
+#   D-33) and, since 2026-12-17, from the administrator's workstation for the admin UI
+#   (http://192.0.2.10:8443/ui, docs/08 §8.8). firewalld accepts it from those two
+#   addresses only (docs/08 §8.3, §8.8).
+# - 4000: for the runbooks' API calls made on the server itself
+#   (BASE=http://192.0.2.10:4000). No firewalld rule opens it and the network between the
+#   workstations and this host does not pass it (measured 2026-12-17).
+# The loopback publication (127.0.0.1:4000) that served the SSH tunnel was replaced by the
+# 4000 line on the owner's instruction on 2026-12-17 (D-33 amendment 7).
+PublishPort=192.0.2.10:4000:4000
 PublishPort=192.0.2.10:8443:4000
 # Arguments to the image entrypoint (prod_entrypoint.sh -> litellm "$@").
 Exec=--config /app/config.yaml --port 4000

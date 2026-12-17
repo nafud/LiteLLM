@@ -93,7 +93,7 @@ UI, never by regenerating). Per-person accounting still works: LiteLLM records t
 `X-OpenWebUI-User-Id` header as `end_user` on every request (§7.6).
 
 ```bash
-llmgw$ export MASTER_KEY="$(grep '^LITELLM_MASTER_KEY=' /opt/llm-gateway/litellm/litellm.env | cut -d= -f2-)"; export BASE=http://127.0.0.1:4000
+llmgw$ export MASTER_KEY="$(grep '^LITELLM_MASTER_KEY=' /opt/llm-gateway/litellm/litellm.env | cut -d= -f2-)"; export BASE=http://192.0.2.10:4000
 llmgw$ OWKEY=$(curl -sS -X POST $BASE/key/generate -H "Authorization: Bearer $MASTER_KEY" -H "Content-Type: application/json" -d '{"key_alias":"openwebui","models":["gemini-2.5-flash"],"max_budget":20,"budget_duration":"30d","metadata":{"purpose":"Open WebUI service key (docs/07 §7.4)"}}' | python3 -c 'import sys,json; print(json.load(sys.stdin)["key"])')
 llmgw$ echo "${#OWKEY}"                                                # 25
 llmgw$ sed -i "s|^OPENAI_API_KEY=.*|OPENAI_API_KEY=$OWKEY|" /opt/llm-gateway/openwebui/openwebui.env; unset OWKEY

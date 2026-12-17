@@ -790,9 +790,11 @@ Workstation: `Test-NetConnection 192.0.2.10 -Port 4000` must report
 fails while the server-side `curl` answers and the rule is listed, a network firewall
 between the workstation and the server does not pass port 4000; that is outside the host.
 
-Status (last update 2026-12-17): the owner asked a third time for exactly this change,
-the binding moved from the loopback address to the host address, so the commands above
-are the ones to run; not run yet. The paragraph below records the exchange in between.
+Status: **run 2026-12-17**, with one correction found on the way: the network passes
+port 8443 but not 4000 from the workstation, and the workstation's address is not the
+SSH session's. The UI is therefore opened as `http://192.0.2.10:8443/ui` and the
+firewalld rule is for 8443 from the workstation's address (Results, 2026-12-17). The
+exchange that preceded the run is kept below. The paragraph below records the exchange in between.
 
 Earlier the same day: commands given, not run, and **not the chosen route**. The owner
 clarified the same day that plain HTTP was meant for the leg behind the WAF ("it will
@@ -1168,6 +1170,26 @@ unit. Trusting the header instead (the second line) was not chosen: LiteLLM sits
 container networks, the address rootlessport connects from is not recorded for it, the
 egress subnet is not pinned, and the WAF does not send the header until its X-header rule
 says so. Nothing of §8.7 is run yet.
+
+**2026-12-17, §8.8 run by the owner: the admin UI without the tunnel.** The binding was
+changed as written (`diff` one line; five containers healthy; `podman port litellm`:
+`192.0.2.10:4000` and `192.0.2.10:8443`, no loopback; liveliness answers on the host
+address). The rule for port 4000 with the SSH session's source address
+(198.51.100.6) did not make the UI reachable: the browser timed out and the
+denied-packet log showed nothing for port 4000. Three requests from the workstation
+(4000, 8443, 8080) then showed in the log as rejects for 8443 and 8080 only, from
+198.51.100.14. Two facts follow: the network between the workstations and the server
+passes 8080 and 8443 but not 4000 (the same set measured from the WAF on 2026-09-18), and
+the workstation reaches the server from another address than its SSH session does (the
+session arrives through an intermediate host), so `$SSH_CONNECTION` is not the address
+for a rule of this kind; the denied-packet log is. The rule for 4000 was removed and
+`rule family="ipv4" source address="198.51.100.14/32" port port="8443" protocol="tcp" accept`
+added; rich rules now: 8443 from the WAF, 8443 from the workstation, 8080 from the WAF,
+10050 from monitoring. `http://192.0.2.10:8443/ui`: login works from that workstation and
+not from others, as intended. Side finding: `--set-log-denied` was already `unicast`
+(left on since September); it is switched off after this work. Port 4000 on the host
+address is now used only by commands run on the server. Plain HTTP on this path is the
+owner's accepted choice (D-33 amendment 7); §8.7 remains unbuilt.
 
 Still to run: §8.7 (WAF objects for LiteLLM with the admin rule, the A record, the unit
 line, the checks), which includes §8.1 steps 13 to 19 in one of its two layouts; §8.6

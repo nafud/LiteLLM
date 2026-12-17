@@ -581,3 +581,7 @@ step, once the UI works through the WAF (docs/08 §8.8, end).
 Final word of the owner the same day: only the binding is to change, from the loopback
 address to the host address (docs/08 §8.8 as first written). Commands given again; the
 WAF objects of §8.7 are not being built now.
+Run 2026-12-17: binding changed; the UI is reached as `http://192.0.2.10:8443/ui` from
+the administrator's workstation only (firewalld), because the network passes 8443 and
+not 4000 (docs/08 Results). `PROXY_BASE_URL` removed from the repository unit; it was
+never installed.
