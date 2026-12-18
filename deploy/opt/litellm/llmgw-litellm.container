@@ -12,10 +12,10 @@ After=llmgw-presidio-analyzer.service llmgw-presidio-anonymizer.service
 
 [Container]
 ContainerName=litellm
-# Non-root variant (uid 65534). Pinned to the linux/amd64 manifest digest (the bytes that
+# Runs as uid 65532, not root. Pinned to the linux/amd64 manifest digest (the bytes that
 # are loaded on the server); it is listed by the cosign-signed multi-arch index
-# sha256:84c48156993f71104c8fe2664296f75ce2455f07f82da25358f48fbad1c45be0 (see bin/images.tsv).
-Image=ghcr.io/berriai/litellm-non_root:v1.100.4@sha256:bbe59563851d2eeb572a9f1a549589d8cddf737590f9294ed85cb6c3dbd4b777
+# sha256:978a6546f3789c5632eed2416c3fd9e908632d7ce330ab9ba3d48fe1022029d6 (see bin/images.tsv).
+Image=ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d
 Pull=never
 # Secrets only LiteLLM may see: master key, salt key, DATABASE_URL, UI login, provider keys.
 EnvironmentFile=/opt/llm-gateway/litellm/litellm.env
@@ -52,7 +52,7 @@ Tmpfs=/tmp
 # 4000 line on the owner's instruction on 2026-12-17 (D-33 amendment 7).
 PublishPort=192.0.2.10:4000:4000
 PublishPort=192.0.2.10:8443:4000
-# Arguments to the image entrypoint (prod_entrypoint.sh -> litellm "$@").
+# Arguments to the image entrypoint (docker-entrypoint.sh -> litellm "$@").
 Exec=--config /app/config.yaml --port 4000
 Network=llmgw-backend.network
 Network=llmgw-egress.network

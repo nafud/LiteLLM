@@ -24,6 +24,9 @@ Each entry: what was decided, why, and what it depends on. Amend rather than del
   then `scripts/verify-pins.sh` on the workstation and `bin/pull-images.sh` on the server (D-18).
 
 ## D-02 Signature verification
+*Amended by D-35 (2026-12-18): LiteLLM signs keyless since 2026-11-15; the vendored key
+is no longer used for verification. The rest of this entry describes September 2026.*
+
 LiteLLM signs all `ghcr.io/berriai/*` images with one cosign key. The key is vendored in
 `deploy/opt/bin/` (provenance in `COSIGN-KEY.md`). Presidio and PostgreSQL images are not
 verified by signature; integrity relies on the digest pin. Verification runs with the
@@ -616,3 +619,35 @@ setting made in the admin panel and survives updates with the database. Accepted
 limit: it covers browser users only; a program calling LiteLLM directly sends the line
 itself. Recorded with it: models are visible to ordinary users only after Make Public
 or a group grant in the same panel (docs/07 §7.9).
+
+## D-35 LiteLLM: unified image and keyless signature verification
+Decided 2026-12-18, with the move from 1.100.4 to 1.114.1 (docs/09, R-18). Two things
+changed upstream and the deployment follows them rather than staying on an old line:
+- **Image.** `ghcr.io/berriai/litellm-non_root` ends at `v1.110.4`. From 1.111 the one
+  image `ghcr.io/berriai/litellm` runs as uid 65532 without root (read from the image
+  configuration and confirmed in the running container), and an argument list that
+  starts with `-` still starts the proxy, so the unit's `Exec=` line is unchanged. The
+  pin moves to that repository. Staying on `litellm-non_root` would have meant the
+  `v1.108.33-lts` line; it was not chosen because the owner asked for the current
+  release and 1.114.1 passed every test on a copy of the stack.
+- **Signature.** Releases since 2026-11-15 are signed keyless (Sigstore certificate
+  bound to the release workflow `BerriAI/project-releaser/.github/workflows/release.yml@refs/heads/main`,
+  issuer `https://token.actions.githubusercontent.com`). `cosign verify --key` fails on
+  them by design. `scripts/verify-pins.sh` and `bin/pull-images.sh` verify that identity
+  instead. The previous key stays in `deploy/opt/bin/` for the record only
+  (`COSIGN-KEY.md`): the project asks to trust it only for images published before the
+  incident of 2026-10-21, and the two images that ran here were logged in Rekor in
+  September. D-13 is unchanged: the signature is still on the multi-arch index and the
+  units still pin the linux/amd64 manifest that index lists.
+
+## D-36 Open WebUI 0.14: Tether is switched off
+Decided 2026-12-18. From 0.13 the setting `ENABLE_DIRECT_CONNECTIONS` is no longer read;
+its successor "Tether" (`ENABLE_TETHER`, default on) lets a user's desktop program
+connect to the server and serve its own models to that user's chats, a path that does
+not pass LiteLLM and therefore not the masking guardrail. Tested on 0.14.2 with the
+unit's settings: unchanged, `/api/config` reports `tether: true` and an ordinary user's
+device handshake is accepted; with `ENABLE_TETHER=false` it reports `false` and the
+handshake is closed for user and admin. The unit line `ENABLE_DIRECT_CONNECTIONS=false`
+is replaced by `ENABLE_TETHER=false`, and the line `ENABLE_EVALUATION_ARENA_MODELS=false`
+is removed because the setting no longer exists (arena models became router models,
+none are defined). This keeps D-30's rule: one model source, LiteLLM.

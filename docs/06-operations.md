@@ -38,8 +38,19 @@ llmgw$ podman exec postgres dropdb -U litellm litellm_restoretest
 The first run, for both databases and with the copies of the environment files, is
 written out in docs/09 (step 1), rehearsed there on a scratch server.
 
-A real restore over the live database (after a failed migration, §6.3) is the same
-`pg_restore` with `-d litellm --clean --if-exists`, with `llmgw-litellm.service` stopped.
+A real restore of the live database (after a failed update, §6.3) goes into a recreated
+database, with the service that uses it stopped, so that tables a newer release added
+do not stay behind (tested 2026-12-18 for both databases):
+
+```bash
+llmgw$ systemctl --user stop llmgw-litellm.service
+llmgw$ podman exec postgres dropdb -U litellm litellm
+llmgw$ podman exec postgres createdb -U litellm litellm
+llmgw$ podman exec -i postgres pg_restore -U litellm -d litellm < /opt/llm-gateway/postgres/backups/litellm-<name>.dump
+```
+
+For `openwebui` the same with `llmgw-openwebui.service`, the database `openwebui` and
+`createdb -U litellm -O openwebui openwebui` (its tables belong to the role `openwebui`).
 
 ## 6.2 Routine checks
 
@@ -60,15 +71,15 @@ commit, never an unattended pull.
 2. On the workstation, resolve both digests from the registry, not from a blog post:
 
    ```bash
-   skopeo inspect --raw docker://ghcr.io/berriai/litellm-non_root:v1.101.0 > idx.json
+   skopeo inspect --raw docker://ghcr.io/berriai/litellm:v1.115.0 > idx.json
    sha256sum idx.json                                   # index digest
    python3 -c "import json; [print(m['digest']) for m in json.load(open('idx.json'))['manifests'] if m['platform']['architecture']=='amd64']"   # linux/amd64 digest
    ```
 
 3. Update the row in `deploy/opt/bin/images.tsv` and the `Image=` line of the unit
    (tag **and** amd64 digest, index digest in the comment). Commit.
-4. `scripts/verify-pins.sh` on the workstation (cosign on the index, index lists the
-   amd64 digest, unit pins it), then `scp` `images.tsv` and the changed unit to the
+4. `scripts/verify-pins.sh` on the workstation (cosign on the index against the identity
+   of LiteLLM's release workflow, D-35; index lists the amd64 digest, unit pins it), then `scp` `images.tsv` and the changed unit to the
    server, install them over their `/opt/llm-gateway/{bin,<component>}/` copies as
    `llmgw`, then `llmgw$ bash /opt/llm-gateway/bin/pull-images.sh` (pulls the new digest,
    leaves the old image in place for rollback).
@@ -81,8 +92,11 @@ commit, never an unattended pull.
    `podman image prune`.
 
 Rollback = reinstall the previous unit (the old image is still in storage until pruned),
-`daemon-reload`, restart. LiteLLM migrations are forward-only; if a release added a
-migration, restore the DB dump from step 5 first.
+`daemon-reload`, restart. Migrations are forward-only. Whether the previous version runs
+on the migrated schema is established per update, by test: LiteLLM 1.100.4 does run on
+the schema of 1.114.1 (docs/09), Open WebUI 0.12.5 does not start on the schema of
+0.14.2. Where it does not, or when the data must go back as well, restore the dump of
+step 5 into a recreated database (§6.1).
 
 ## 6.4 Key and secret rotation
 

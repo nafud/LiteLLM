@@ -2,8 +2,9 @@
 # Run on the WORKSTATION whenever a pin in deploy/opt/bin/images.tsv is chosen or changed
 # (initial pins, and docs/06 §6.3 image updates). It needs cosign, which RHEL does not
 # package; the server only needs the resulting digests. For every row:
-#   1. cosign-verify the multi-arch index with the vendored public key (LiteLLM only;
-#      the other projects do not sign their images);
+#   1. cosign-verify the multi-arch index against the identity of LiteLLM's release
+#      workflow (keyless signing, D-35; LiteLLM only, the other projects do not sign
+#      their images);
 #   2. read that index from the registry by digest and confirm it lists the pinned
 #      linux/amd64 manifest digest;
 #   3. confirm the unit files pin the same repository:tag@digest.
@@ -13,7 +14,11 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 TABLE="$REPO_DIR/deploy/opt/bin/images.tsv"
-KEY="$REPO_DIR/deploy/opt/bin/litellm-cosign.pub"
+# LiteLLM releases published since 2026-11-15 are signed keyless (D-35): the certificate
+# must name the project's release workflow and GitHub's OIDC issuer. Where the Sigstore
+# hosts are not reachable, add: --offline --trusted-root <trusted_root.json>.
+COSIGN_IDENTITY="https://github.com/BerriAI/project-releaser/.github/workflows/release.yml@refs/heads/main"
+COSIGN_ISSUER="https://token.actions.githubusercontent.com"
 
 for t in skopeo cosign python3; do command -v "$t" >/dev/null || { echo "missing tool: $t"; exit 1; }; done
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
@@ -24,8 +29,8 @@ while IFS=$'\t' read -r name repo tag index amd64 sig; do
   echo; echo "== $name  $repo:$tag"
 
   if [[ "$sig" == "cosign" ]]; then
-    if cosign verify --key "$KEY" "${repo}@${index}" >/dev/null 2>&1; then
-      echo "   cosign: index $index VERIFIED with $(basename "$KEY")"
+    if cosign verify --certificate-identity "$COSIGN_IDENTITY" --certificate-oidc-issuer "$COSIGN_ISSUER" "${repo}@${index}" >/dev/null 2>&1; then
+      echo "   cosign: index $index VERIFIED (keyless, release workflow identity)"
     else
       echo "   ERROR: cosign verification of ${repo}@${index} FAILED"; fail=1; continue
     fi

@@ -13,9 +13,9 @@ After=llmgw-litellm.service
 
 [Container]
 ContainerName=openwebui
-# linux/amd64 manifest digest; listed by index sha256:03443b8de6b617da9d900edd09b4bf1cb0ddbfdcba6afb42c548336a0b821ded.
+# linux/amd64 manifest digest; listed by index sha256:61c582c36a63cc69b43787a596a026882df69a110bb3d0a51ce34a707f62ab2e.
 # The project publishes no cosign signature (bin/images.tsv: digest pin only).
-Image=ghcr.io/open-webui/open-webui:v0.12.5@sha256:0caf3d68199bcd8b7051775778691dfa5f3c8a355d1d6484000171b2974f40f9
+Image=ghcr.io/open-webui/open-webui:v0.14.2@sha256:28430c93ed958e0b4a7e9cd5e55591a125e0936277cfa010db204ee77427d9d3
 Pull=never
 # The image is built with UID=0 (its Dockerfile default; confirmed after the pull with
 # podman image inspect, docs/07 §7.2): root inside the container, which rootless Podman
@@ -28,7 +28,7 @@ EnvironmentFile=/opt/llm-gateway/openwebui/openwebui.env
 Environment=ENABLE_OPENAI_API=true
 Environment=OPENAI_API_BASE_URL=http://litellm:4000/v1
 Environment=ENABLE_OLLAMA_API=false
-Environment=ENABLE_DIRECT_CONNECTIONS=false
+Environment=ENABLE_TETHER=false
 # Every setting comes from this unit and the env file, never from the admin panel's
 # database-backed copy: the panel shows these values but cannot change them. Same
 # principle as STORE_MODEL_IN_DB=False for LiteLLM (verified: models/config.py returns
@@ -56,7 +56,6 @@ Environment=ENABLE_CODE_EXECUTION=false
 Environment=ENABLE_CODE_INTERPRETER=false
 Environment=ENABLE_WEB_SEARCH=false
 Environment=ENABLE_IMAGE_GENERATION=false
-Environment=ENABLE_EVALUATION_ARENA_MODELS=false
 # Background generations after each answer: title kept (one short call), tags,
 # follow-up suggestions and autocomplete off (D-32).
 Environment=ENABLE_TITLE_GENERATION=true

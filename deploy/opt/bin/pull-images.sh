@@ -16,7 +16,7 @@ set -euo pipefail
 
 BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TABLE="$BIN/images.tsv"
-KEY="$BIN/litellm-cosign.pub"
+COSIGN_IDENTITY="https://github.com/BerriAI/project-releaser/.github/workflows/release.yml@refs/heads/main"; COSIGN_ISSUER="https://token.actions.githubusercontent.com"
 UNITS=(/opt/llm-gateway/litellm/*.container /opt/llm-gateway/presidio/*.container /opt/llm-gateway/postgres/*.container /opt/llm-gateway/openwebui/*.container)
 
 for t in podman skopeo python3; do command -v "$t" >/dev/null || { echo "missing tool: $t (docs/03 §3.1)"; exit 1; }; done
@@ -29,8 +29,8 @@ while IFS=$'\t' read -r name repo tag index amd64 sig; do
   echo; echo "== $name  $repo:$tag"
 
   if [[ "$sig" == "cosign" ]] && command -v cosign >/dev/null; then
-    if cosign verify --key "$KEY" "${repo}@${index}" >/dev/null 2>&1; then
-      echo "   cosign: index $index VERIFIED with $(basename "$KEY")"
+    if cosign verify --certificate-identity "$COSIGN_IDENTITY" --certificate-oidc-issuer "$COSIGN_ISSUER" "${repo}@${index}" >/dev/null 2>&1; then
+      echo "   cosign: index $index VERIFIED (keyless, release workflow identity)"
     else
       echo "   ERROR: cosign verification of ${repo}@${index} FAILED"; fail=1; continue
     fi

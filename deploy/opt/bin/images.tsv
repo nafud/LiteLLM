@@ -2,9 +2,9 @@
 # index_digest  = digest of the multi-arch manifest index (what cosign signs for LiteLLM)
 # amd64_digest  = digest of the linux/amd64 manifest listed by that index; this is what the
 #                 units pin (Image=repo:tag@amd64_digest) and what lands on the server.
-# Read from the registries' manifest APIs on 2026-09-14 (openwebui v0.12.5, litellm v1.100.4 and postgres 18.7: 2026-12-17).
-litellm	ghcr.io/berriai/litellm-non_root	v1.100.4	sha256:84c48156993f71104c8fe2664296f75ce2455f07f82da25358f48fbad1c45be0	sha256:bbe59563851d2eeb572a9f1a549589d8cddf737590f9294ed85cb6c3dbd4b777	cosign
+# Read from the registries' manifest APIs on 2026-09-14 (postgres 18.7: 2026-12-17; litellm v1.114.1 and openwebui v0.14.2: 2026-12-18).
+litellm	ghcr.io/berriai/litellm	v1.114.1	sha256:978a6546f3789c5632eed2416c3fd9e908632d7ce330ab9ba3d48fe1022029d6	sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d	cosign
 presidio-analyzer	ghcr.io/data-privacy-stack/presidio-analyzer	2.2.364	sha256:ae8f6f111ac2f04e3fec552f7f80edd0dcbfa2dd69ee1b9e030475be31669885	sha256:674328b4724b86bde064cf806f32b60a6fb25afe19aa39853e23c8d94d1c99e7	none
 presidio-anonymizer	ghcr.io/data-privacy-stack/presidio-anonymizer	2.2.364	sha256:e567013893ebc80994e3799f6f55c86aa1f0b0fadb779571ab346f0ec45365c1	sha256:65a9f96cc7216274d66d88db50495150b1e0bfffc105c57f9293f60b0596a48a	none
 postgres	docker.io/library/postgres	18.7	sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1	sha256:7b85bf2b98fb1381966cd4ac59b82ac3a23280a76550c77be7e446a20a816394	none
-openwebui	ghcr.io/open-webui/open-webui	v0.12.5	sha256:03443b8de6b617da9d900edd09b4bf1cb0ddbfdcba6afb42c548336a0b821ded	sha256:0caf3d68199bcd8b7051775778691dfa5f3c8a355d1d6484000171b2974f40f9	none
+openwebui	ghcr.io/open-webui/open-webui	v0.14.2	sha256:61c582c36a63cc69b43787a596a026882df69a110bb3d0a51ce34a707f62ab2e	sha256:28430c93ed958e0b4a7e9cd5e55591a125e0936277cfa010db204ee77427d9d3	none
