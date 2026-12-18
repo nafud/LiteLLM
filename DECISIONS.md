@@ -11,7 +11,8 @@ Each entry: what was decided, why, and what it depends on. Amend rather than del
   mirror of `ghcr.io/berriai`; we use the origin.
 - Presidio: `2.2.364` from `ghcr.io/data-privacy-stack` (project moved out of the
   Microsoft org; `mcr.microsoft.com` images are legacy). A `-distroless-preview` variant
-  exists but is four days old and labelled preview; not adopted.
+  exists but is four days old and labelled preview; not adopted. `2.2.366` since
+  2026-12-18 (D-37).
 - PostgreSQL: `18.6` (current minor of the current major; `18.7` since 2026-12-17,
   docs/09 R-13). Note the 18 image changed
   `PGDATA` to `/var/lib/postgresql/18/docker` and the volume mount point to
@@ -651,3 +652,25 @@ handshake is closed for user and admin. The unit line `ENABLE_DIRECT_CONNECTIONS
 is replaced by `ENABLE_TETHER=false`, and the line `ENABLE_EVALUATION_ARENA_MODELS=false`
 is removed because the setting no longer exists (arena models became router models,
 none are defined). This keeps D-30's rule: one model source, LiteLLM.
+
+## D-37 Presidio 2.2.366: health check without curl; default images kept
+Decided 2026-12-18, with the move from 2.2.364 to 2.2.366 (docs/09). 2.2.366 is a
+security release that slims the two default images; they no longer contain `curl`
+(release notes, confirmed in the images). The units' health command called `curl`, so
+with only the pins changed both containers stay unhealthy (`curl: not found`), and with
+`Notify=healthy` and `HealthOnFailure=kill` the services would never finish starting.
+- **Health command.** Both units now run the same probe with the Python standard
+  library, as the images' own `HEALTHCHECK` does since 2.2.366:
+  `python -c "import sys, urllib.request as u; u.build_opener(u.ProxyHandler({})).open(sys.argv[1], timeout=5)" http://127.0.0.1:3000/health`.
+  The address is passed as an argument so the line needs one kind of quote only; the
+  empty `ProxyHandler` keeps the probe local even if proxy variables reach the
+  container; the port is written out, as in the command it replaces.
+  Tested on both versions of both images (healthy; exit 1 on a wrong port), and the
+  line passes the unit generator of Podman 6.1.4 unchanged.
+- **Variant.** 2.2.366 also publishes `-distroless` images (uid 65532, gunicorn set
+  through `GUNICORN_CMD_ARGS` instead of `PORT` and `WORKERS`). Not adopted: they are
+  new in this release and would change user and start-up settings; the default images
+  keep uid 1001, port, entry point and settings, and behaved identically in every test.
+- **Elsewhere.** The egress check of docs/04 ran `curl` inside the anonymizer; with no
+  `curl` it would have printed its "OK" text for the wrong reason. It now opens a TCP
+  connection with Python (tested: refused on an internal network, succeeds otherwise).

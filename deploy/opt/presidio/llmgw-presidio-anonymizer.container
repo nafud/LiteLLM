@@ -4,8 +4,8 @@ Description=LLM gateway: Presidio anonymizer
 
 [Container]
 ContainerName=presidio-anonymizer
-# linux/amd64 manifest digest; listed by index sha256:e567013893ebc80994e3799f6f55c86aa1f0b0fadb779571ab346f0ec45365c1.
-Image=ghcr.io/data-privacy-stack/presidio-anonymizer:2.2.364@sha256:65a9f96cc7216274d66d88db50495150b1e0bfffc105c57f9293f60b0596a48a
+# linux/amd64 manifest digest; listed by index sha256:b4d9ec900135c694b84353e03e1abd5127ccdfcd916d32db73002c28f0eaddc7.
+Image=ghcr.io/data-privacy-stack/presidio-anonymizer:2.2.366@sha256:1a447d79554001b5cde6a34208c4cf7d59d07705e111e0b7c6d66ce3d01f3e52
 Pull=never
 Environment=PORT=3000
 Environment=WORKERS=1
@@ -14,7 +14,8 @@ Network=llmgw-backend.network
 DropCapability=all
 NoNewPrivileges=true
 LogDriver=journald
-HealthCmd=curl -fsS http://127.0.0.1:3000/health
+# The image has no curl since 2.2.366: the same check with the Python standard library.
+HealthCmd=python -c "import sys, urllib.request as u; u.build_opener(u.ProxyHandler({})).open(sys.argv[1], timeout=5)" http://127.0.0.1:3000/health
 HealthInterval=30s
 HealthTimeout=5s
 HealthRetries=3

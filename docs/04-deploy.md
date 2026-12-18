@@ -136,7 +136,9 @@ Egress: from the internal network it must fail (property of the `Internal=true`
 network, independent of host policy); from LiteLLM the TCP 443 path must work:
 
 ```bash
-llmgw$ podman exec presidio-anonymizer curl -sS --max-time 5 https://ghcr.io/ || echo "no egress from backend network: OK"
+llmgw$ podman exec presidio-anonymizer python -c "import socket
+try: socket.create_connection(('ghcr.io', 443), timeout=5); print('EGRESS WORKS: not expected')
+except OSError as e: print('no egress from backend network: OK (%s)' % e)"                           # OK (name resolution or connect fails)
 llmgw$ podman exec litellm python3 -c "import urllib.request, urllib.error
 try: print(urllib.request.urlopen('https://ghcr.io/v2/', timeout=10).status)
 except urllib.error.HTTPError as e: print(e.code)"                                                   # 401: TCP 443 open

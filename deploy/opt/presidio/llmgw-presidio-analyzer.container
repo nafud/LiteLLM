@@ -4,8 +4,8 @@ Description=LLM gateway: Presidio analyzer
 
 [Container]
 ContainerName=presidio-analyzer
-# linux/amd64 manifest digest; listed by index sha256:ae8f6f111ac2f04e3fec552f7f80edd0dcbfa2dd69ee1b9e030475be31669885.
-Image=ghcr.io/data-privacy-stack/presidio-analyzer:2.2.364@sha256:674328b4724b86bde064cf806f32b60a6fb25afe19aa39853e23c8d94d1c99e7
+# linux/amd64 manifest digest; listed by index sha256:036d2f9b3c274fb36497383acef8f2d5aea528a014801c2c3040fb067990c79c.
+Image=ghcr.io/data-privacy-stack/presidio-analyzer:2.2.366@sha256:aed0179ce3090d4b0374f769a6660449cf0c91660595055fe1553887e0dd73a8
 Pull=never
 # The image runs as uid 1001 and serves gunicorn on $PORT.
 Environment=PORT=3000
@@ -19,7 +19,8 @@ Network=llmgw-backend.network
 DropCapability=all
 NoNewPrivileges=true
 LogDriver=journald
-HealthCmd=curl -fsS http://127.0.0.1:3000/health
+# The image has no curl since 2.2.366: the same check with the Python standard library.
+HealthCmd=python -c "import sys, urllib.request as u; u.build_opener(u.ProxyHandler({})).open(sys.argv[1], timeout=5)" http://127.0.0.1:3000/health
 HealthInterval=30s
 HealthTimeout=5s
 HealthRetries=3
