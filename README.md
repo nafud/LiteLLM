@@ -60,8 +60,8 @@ Prompt content at each hop, for the input `"Jane Doe"`:
 | Component | Image | Notes |
 |-----------|-------|-------|
 | LiteLLM proxy | `ghcr.io/berriai/litellm:v1.114.1` (installed 2026-12-18, docs/09; `litellm-non_root:v1.100.4` until then) | non-root (uid 65532), cosign-signed (keyless, D-35), 4 GiB / 2 CPUs (6 GiB until 2026-09-17) |
-| Presidio analyzer | `ghcr.io/data-privacy-stack/presidio-analyzer:2.2.366` (prepared 2026-12-18, docs/09; `2.2.364` until installed) | non-root (uid 1001), spaCy `en_core_web_lg`, 3 workers, 5 GiB / 3 CPUs |
-| Presidio anonymizer | `ghcr.io/data-privacy-stack/presidio-anonymizer:2.2.366` (prepared 2026-12-18, docs/09; `2.2.364` until installed) | non-root (uid 1001), 1 GiB / 1 CPU |
+| Presidio analyzer | `ghcr.io/data-privacy-stack/presidio-analyzer:2.2.366` (installed 2026-12-18, docs/09; `2.2.364` until then) | non-root (uid 1001), spaCy `en_core_web_lg`, 3 workers, 5 GiB / 3 CPUs |
+| Presidio anonymizer | `ghcr.io/data-privacy-stack/presidio-anonymizer:2.2.366` (installed 2026-12-18, docs/09; `2.2.364` until then) | non-root (uid 1001), 1 GiB / 1 CPU |
 | PostgreSQL | `docker.io/library/postgres:18.7` (18.6 until 2026-12-17, docs/09) | uid 999 (host user `llmgw` via keep-id), data at `/opt/llm-gateway/postgres/data`, 1.5 GiB / 1 CPU |
 | Open WebUI | `ghcr.io/open-webui/open-webui:v0.14.2` (installed 2026-12-18, docs/09; `v0.12.5` until then) | uid 0 in the container (host user `llmgw`), no capabilities, own database in the PostgreSQL container, data at `/opt/llm-gateway/openwebui/data`, 2 GiB / 1 CPU |
 
