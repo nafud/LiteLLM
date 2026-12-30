@@ -74,17 +74,16 @@ owner changes the server by hand and the repository is updated to match.
 ## Open work
 
 - **Claude Code with a subscription login through the gateway** (docs/09, 2026-12-30):
-  model entry `anthropic/*` without a key, in effect on the server since 2026-12-30;
-  test key `claude-sub-test` (seven days). The owner tests with an Ultra plan: sign-in
-  works, the first prompt was refused by Anthropic with 429 `"message":"Error"`.
-  Found: with the Presidio guardrail LiteLLM 1.114.1 rewrites Claude Code's system
-  blocks one position off (R-19), which removes the billing-header block and masks the
-  identity line. Applied on the server on 2026-12-30 by the owner's choice:
-  `skip_system_message_in_guardrail: true` on the `presidio-pii` guardrail. It also
-  stops the scan of system messages from Open WebUI; a variant scoped to the Claude
-  models with guardrail policies is not tested and stays open. Still unverified: that
-  the setting ends the 429, Anthropic's history check on masked conversations with tool
-  use, zero-cost bookkeeping.
+  works on the server since 2026-12-30 with the owner's Ultra plan. Model entry
+  `anthropic/*` without a key; `skip_system_message_in_guardrail: true` on the
+  `presidio-pii` guardrail (without it Anthropic answers 429, see R-19); client with
+  `ANTHROPIC_BASE_URL` and the virtual key in `ANTHROPIC_CUSTOM_HEADERS`, no
+  `ANTHROPIC_AUTH_TOKEN`. Verified with the real account: sign-in, masking, a second
+  turn, a tool step, usage rows marked as subscription login. Open: recorded cost of
+  those rows; a variant scoped to the Claude models so that Open WebUI's system
+  messages are scanned again (guardrail policies, not tested); the organisation's
+  decision on a consumer plan for work code; HTTP between workstation and server; the
+  test key `claude-sub-test` ends on 2027-01-06.
 - **R-19**: the last system block of a Claude Code request passes the guardrail
   unmasked on 1.114.1; corrected on LiteLLM's main branch, first fixed release not
   checked.
