@@ -66,11 +66,14 @@ owner changes the server by hand and the repository is updated to match.
   the admin workstations), Open WebUI on `192.0.2.10:8080` (WAF only).
 - Models in use: `nemotron-3-ultra` (free endpoint, testing) and `mock-echo`
   (validation). No paid provider key yet (D-29, R-07).
-- On the server since 2026-12-30: `skip_system_message_in_guardrail: true` on the
-  always-on guardrail, so system messages are not scanned on any route. Prepared in
-  `deploy/opt/litellm/config.yaml` and not yet applied: the always-on guardrail scans
-  system messages again, and a second guardrail `presidio-pii-claude-code` (selected by
-  the policy `pii-claude-code`) serves keys that opt out of the always-on one.
+- Guardrails on the server since 2026-12-30: `presidio-pii` is always on and scans
+  system messages; `presidio-pii-claude-code` does the same masking without the scan of
+  the top-level system prompt, is added for Claude models by the policy
+  `pii-claude-code`, and serves keys that opt out of the always-on one
+  (`opted_out_global_guardrails` in the key's metadata).
+- The server's `config.yaml` has the same settings as `deploy/opt/litellm/config.yaml`
+  but differs in comment text. Compare them with comments and empty lines removed
+  (`grep -v '^\s*#' | grep -v '^\s*$' | sha256sum`), never by the whole file.
 - Presidio detects English only (R-08). Streamed answers on the Anthropic-format route
   keep their placeholders (docs/09, 2026-12-17).
 
@@ -79,9 +82,10 @@ owner changes the server by hand and the repository is updated to match.
 - **Claude Code with a subscription login through the gateway** (docs/09, 2026-12-30;
   procedure in docs/06 §6.6): works on the server with the owner's Ultra plan; sign-in,
   masking, a second turn, a tool step and usage rows at cost 0 are verified with the
-  real account. Prepared, waiting for the owner to run it: the scoped guardrail
-  configuration above and the opt-out on the key `claude-sub-test` (ends 2027-01-06).
-  Open beyond that: TLS for developer tools (the WAF name of docs/08 is not built, the
+  real account. The scoped guardrail configuration and the opt-out on the key
+  `claude-sub-test` (ends 2027-01-06) are in effect since 2026-12-30; a Claude Code
+  prompt with the real account after that change is not read back yet. Open beyond
+  that: TLS for developer tools (the WAF name of docs/08 is not built, the
   route runs over HTTP on 8443); the organisation's decision on a consumer plan for
   work code; account connectors in Claude Code bypass the gateway unless
   `disableClaudeAiConnectors` is set.
