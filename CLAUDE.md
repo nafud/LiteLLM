@@ -82,9 +82,8 @@ owner changes the server by hand and the repository is updated to match.
 - **Claude Code with a subscription login through the gateway** (docs/09, 2026-12-30;
   procedure in docs/06 §6.6): works on the server with the owner's Ultra plan; sign-in,
   masking, a second turn, a tool step and usage rows at cost 0 are verified with the
-  real account. The scoped guardrail configuration and the opt-out on the key
-  `claude-sub-test` (ends 2027-01-06) are in effect since 2026-12-30; a Claude Code
-  prompt with the real account after that change is not read back yet. Open beyond
+  real account, also after the scoped guardrail configuration and the opt-out on the
+  key `claude-sub-test` (ends 2027-01-06) took effect on 2026-12-30. Open beyond
   that: TLS for developer tools (the WAF name of docs/08 is not built, the
   route runs over HTTP on 8443); the organisation's decision on a consumer plan for
   work code; account connectors in Claude Code bypass the gateway unless
