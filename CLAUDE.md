@@ -75,8 +75,9 @@ owner changes the server by hand and the repository is updated to match.
   model entry `anthropic/*` without a key, prepared in `deploy/opt/litellm/config.yaml`
   and tested on a copy of the gateway with a made-up login. The owner tests it with an
   Ultra plan. On the server so far: `api.anthropic.com` is reachable from the LiteLLM
-  container (HTTP 401 without credentials), `config.yaml` is edited, the restart is
-  pending. Still unverified: a real sign-in, Anthropic's history check on masked
+  container (HTTP 401 without credentials), the model entry is in effect since the
+  restart of 2026-12-30 (30 `anthropic/` names listed), and a test key
+  `claude-sub-test` exists (seven days). Next is the client side. Still unverified: a real sign-in, Anthropic's history check on masked
   conversations with tool use, zero-cost bookkeeping.
 - **CIS benchmark** (docs/09, 2026-12-18): Level 1 - Server assessed at 92.6 %; closed
   for now, failed recommendations not reviewed, nothing applied from the report.
