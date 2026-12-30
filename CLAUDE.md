@@ -66,6 +66,8 @@ owner changes the server by hand and the repository is updated to match.
   the admin workstations), Open WebUI on `192.0.2.10:8080` (WAF only).
 - Models in use: `nemotron-3-ultra` (free endpoint, testing) and `mock-echo`
   (validation). No paid provider key yet (D-29, R-07).
+- System messages are not scanned by the guardrail since 2026-12-30
+  (`skip_system_message_in_guardrail`, docs/09).
 - Presidio detects English only (R-08). Streamed answers on the Anthropic-format route
   keep their placeholders (docs/09, 2026-12-17).
 
@@ -77,10 +79,11 @@ owner changes the server by hand and the repository is updated to match.
   works, the first prompt was refused by Anthropic with 429 `"message":"Error"`.
   Found: with the Presidio guardrail LiteLLM 1.114.1 rewrites Claude Code's system
   blocks one position off (R-19), which removes the billing-header block and masks the
-  identity line. Waiting for the owner's choice: `skip_system_message_in_guardrail` on
-  the existing guardrail (tested, also stops scanning system messages from Open WebUI)
-  or a scoped variant with guardrail policies (not tested). Still unverified: that the
-  setting ends the 429, Anthropic's history check on masked conversations with tool
+  identity line. Applied on the server on 2026-12-30 by the owner's choice:
+  `skip_system_message_in_guardrail: true` on the `presidio-pii` guardrail. It also
+  stops the scan of system messages from Open WebUI; a variant scoped to the Claude
+  models with guardrail policies is not tested and stays open. Still unverified: that
+  the setting ends the 429, Anthropic's history check on masked conversations with tool
   use, zero-cost bookkeeping.
 - **R-19**: the last system block of a Claude Code request passes the guardrail
   unmasked on 1.114.1; corrected on LiteLLM's main branch, first fixed release not

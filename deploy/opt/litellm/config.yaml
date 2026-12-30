@@ -66,6 +66,8 @@ guardrails:
       mode: pre_call
       # Applies to every request; a request cannot opt out.
       default_on: true
+      # System text is left out of the scan (docs/09, 2026-12-30).
+      skip_system_message_in_guardrail: true
       output_parse_pii: true
       # The stock analyzer image ships only the English spaCy model (en_core_web_lg).
       presidio_language: en
