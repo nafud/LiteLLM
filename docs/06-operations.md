@@ -152,6 +152,26 @@ is accepted, but LiteLLM sets its `response_cost` to None (1.100.1 `litellm_logg
   workstation needs the CLI approved and delivered through the organisation's software
   process before any key is issued. The vendor signs the Windows binary and publishes
   signed checksums per release, which the approval can use.
+- Claude Code with the developer's own Claude subscription, no provider key (docs/09,
+  2026-12-30). On the gateway: the model entry `anthropic/*` without a key, the
+  guardrail `presidio-pii-claude-code` and the policy `pii-claude-code`. Per developer
+  one virtual key, made with the master key and without an owner:
+  `{"key_alias":"<name>-claude-code","models":["anthropic/*"],"rpm_limit":60,
+  "duration":"<period>","metadata":{"opted_out_global_guardrails":["presidio-pii"]}}`.
+  The opt-out is what lets the request through: a key without it is scanned by the
+  always-on guardrail as well, the system prompt is rewritten and Anthropic answers 429.
+  The key must stay limited to `anthropic/*`: for any other model it would have no
+  guardrail. No dollar budget, the rows are recorded at cost 0; limits are requests per
+  minute. Client, in the `env` block of `~/.claude/settings.json`: `ANTHROPIC_BASE_URL`
+  (gateway address, no `/v1`), `ANTHROPIC_CUSTOM_HEADERS` with
+  `x-litellm-api-key: Bearer <key>`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`; no
+  `ANTHROPIC_AUTH_TOKEN`, no model variables; CLI 2.1.227 or later; then `/login` with
+  the developer's own account. `/status` must show the account as `Login method` and
+  the gateway as `Anthropic base URL`, and no `Auth token` line. Each developer signs
+  in with their own subscription; a login is not shared. After every change of
+  `config.yaml`: `POST /policies/resolve` with `{"model":"claude-opus-5-5"}` must answer
+  `"effective_guardrails":["presidio-pii-claude-code"]`. If the attachment were missing,
+  LiteLLM would start with a warning only and these keys would be forwarded unmasked.
 
 ## 6.7 Incident basics
 

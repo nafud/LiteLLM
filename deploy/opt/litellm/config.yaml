@@ -66,8 +66,6 @@ guardrails:
       mode: pre_call
       # Applies to every request; a request cannot opt out.
       default_on: true
-      # System text is left out of the scan (docs/09, 2026-12-30).
-      skip_system_message_in_guardrail: true
       output_parse_pii: true
       # The stock analyzer image ships only the English spaCy model (en_core_web_lg).
       presidio_language: en
@@ -97,6 +95,47 @@ guardrails:
         CRYPTO: MASK
       # Analyzer endpoints are taken from PRESIDIO_ANALYZER_API_BASE /
       # PRESIDIO_ANONYMIZER_API_BASE in the environment (set in llmgw-litellm.container).
+
+  # The same masking for Claude Code keys, without the scan of the top-level system
+  # prompt: Anthropic refuses a subscription request whose system prompt was rewritten
+  # (docs/09, 2026-12-30). Selected for Claude models by the policy below. A Claude Code
+  # key leaves the always-on guardrail with "opted_out_global_guardrails" in its
+  # metadata, so that only this one runs for it.
+  - guardrail_name: presidio-pii-claude-code
+    litellm_params:
+      guardrail: presidio
+      mode: pre_call
+      default_on: false
+      skip_system_message_in_guardrail: true
+      output_parse_pii: true
+      presidio_language: en
+      presidio_filter_scope: input
+      pii_entities_config:
+        PERSON: MASK
+        EMAIL_ADDRESS: MASK
+        PHONE_NUMBER: MASK
+        CREDIT_CARD: MASK
+        IBAN_CODE: MASK
+        US_SSN: MASK
+        US_PASSPORT: MASK
+        US_DRIVER_LICENSE: MASK
+        US_BANK_NUMBER: MASK
+        IP_ADDRESS: MASK
+        LOCATION: MASK
+        MEDICAL_LICENSE: MASK
+        CRYPTO: MASK
+
+policies:
+  pii-claude-code:
+    guardrails:
+      add:
+        - presidio-pii-claude-code
+    condition:
+      model: "(anthropic/)?claude-.*"
+
+policy_attachments:
+  - policy: pii-claude-code
+    scope: "*"
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
