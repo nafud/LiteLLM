@@ -73,10 +73,11 @@ owner changes the server by hand and the repository is updated to match.
 
 - **Claude Code with a subscription login through the gateway** (docs/09, 2026-12-30):
   model entry `anthropic/*` without a key, prepared in `deploy/opt/litellm/config.yaml`
-  and tested on a copy of the gateway with a made-up login. Not applied on the server.
-  The owner tests it with an Ultra plan. Still unverified: reachability of
-  `api.anthropic.com` from the gateway, a real sign-in, Anthropic's history check on
-  masked conversations with tool use, zero-cost bookkeeping.
+  and tested on a copy of the gateway with a made-up login. The owner tests it with an
+  Ultra plan. On the server so far: `api.anthropic.com` is reachable from the LiteLLM
+  container (HTTP 401 without credentials), `config.yaml` is edited, the restart is
+  pending. Still unverified: a real sign-in, Anthropic's history check on masked
+  conversations with tool use, zero-cost bookkeeping.
 - **CIS benchmark** (docs/09, 2026-12-18): Level 1 - Server assessed at 92.6 %; closed
   for now, failed recommendations not reviewed, nothing applied from the report.
 - Carried over: backup schedule (D-28), provider decision, multilingual detection
