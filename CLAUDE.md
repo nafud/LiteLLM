@@ -74,6 +74,8 @@ owner changes the server by hand and the repository is updated to match.
 - The server's `config.yaml` has the same settings as `deploy/opt/litellm/config.yaml`
   but differs in comment text. Compare them with comments and empty lines removed
   (`grep -v '^\s*#' | grep -v '^\s*$' | sha256sum`), never by the whole file.
+- firewalld logs rejected packets (`--set-log-denied=unicast`), left on from an earlier
+  session.
 - Presidio detects English only (R-08). Streamed answers on the Anthropic-format route
   keep their placeholders (docs/09, 2026-12-17).
 
@@ -83,8 +85,11 @@ owner changes the server by hand and the repository is updated to match.
   procedure in docs/06 §6.6): works on the server with the owner's Ultra plan; sign-in,
   masking, a second turn, a tool step and usage rows at cost 0 are verified with the
   real account, also after the scoped guardrail configuration and the opt-out on the
-  key `claude-sub-test` (ends 2027-01-06) took effect on 2026-12-30. Open beyond
-  that: TLS for developer tools (the WAF name of docs/08 is not built, the
+  key `claude-sub-test` (ends 2027-01-06) took effect on 2026-12-30. A first
+  developer is set up on the gateway side (firewalld rule for his workstation, key
+  `dev1-claude-code` until 2027-03-30, settings file handed over; he signs in with his
+  own Team plan); no request from him has been seen yet, and the owner closed the item
+  for now on 2026-12-30. Open beyond that: TLS for developer tools (the WAF name of docs/08 is not built, the
   route runs over HTTP on 8443); the organisation's decision on a consumer plan for
   work code; account connectors in Claude Code bypass the gateway unless
   `disableClaudeAiConnectors` is set.
