@@ -48,7 +48,7 @@ owner changes the server by hand and the repository is updated to match.
   "applied" before the owner reported it.
 - Record a test's limits and its own faults next to its result.
 - Dates are written out. A finding gets a risk number (R-nn), a choice a decision number
-  (D-nn); next free numbers: R-19, D-38.
+  (D-nn); next free numbers: R-20, D-38.
 - Work on the branch the session names, do not open a pull request unless asked, and end
   commit messages with the attribution lines the session provides.
 
@@ -72,13 +72,19 @@ owner changes the server by hand and the repository is updated to match.
 ## Open work
 
 - **Claude Code with a subscription login through the gateway** (docs/09, 2026-12-30):
-  model entry `anthropic/*` without a key, prepared in `deploy/opt/litellm/config.yaml`
-  and tested on a copy of the gateway with a made-up login. The owner tests it with an
-  Ultra plan. On the server so far: `api.anthropic.com` is reachable from the LiteLLM
-  container (HTTP 401 without credentials), the model entry is in effect since the
-  restart of 2026-12-30 (30 `anthropic/` names listed), and a test key
-  `claude-sub-test` exists (seven days). Next is the client side. Still unverified: a real sign-in, Anthropic's history check on masked
-  conversations with tool use, zero-cost bookkeeping.
+  model entry `anthropic/*` without a key, in effect on the server since 2026-12-30;
+  test key `claude-sub-test` (seven days). The owner tests with an Ultra plan: sign-in
+  works, the first prompt was refused by Anthropic with 429 `"message":"Error"`.
+  Found: with the Presidio guardrail LiteLLM 1.114.1 rewrites Claude Code's system
+  blocks one position off (R-19), which removes the billing-header block and masks the
+  identity line. Waiting for the owner's choice: `skip_system_message_in_guardrail` on
+  the existing guardrail (tested, also stops scanning system messages from Open WebUI)
+  or a scoped variant with guardrail policies (not tested). Still unverified: that the
+  setting ends the 429, Anthropic's history check on masked conversations with tool
+  use, zero-cost bookkeeping.
+- **R-19**: the last system block of a Claude Code request passes the guardrail
+  unmasked on 1.114.1; corrected on LiteLLM's main branch, first fixed release not
+  checked.
 - **CIS benchmark** (docs/09, 2026-12-18): Level 1 - Server assessed at 92.6 %; closed
   for now, failed recommendations not reviewed, nothing applied from the report.
 - Carried over: backup schedule (D-28), provider decision, multilingual detection
