@@ -3,7 +3,7 @@
 # litellm/types/guardrails.py).
 
 model_list:
-  # Claude Code signed in with a Claude subscription (Team): no api_key here.
+  # Claude Code signed in with a Claude subscription: no api_key here.
   # LiteLLM forwards the login of the calling developer to Anthropic.
   - model_name: "anthropic/*"
     litellm_params:

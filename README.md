@@ -122,6 +122,7 @@ scripts/
 docs/                       one document per phase
 reports/                    assessment output (git-ignored)
 DECISIONS.md                security decisions and their rationale
+CLAUDE.md                   working rules and current state, for Claude Code sessions on this repository
 ```
 
 On the server (`/opt` as required, D-12):
