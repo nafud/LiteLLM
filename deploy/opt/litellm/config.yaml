@@ -3,6 +3,12 @@
 # litellm/types/guardrails.py).
 
 model_list:
+  # Claude Code signed in with a Claude subscription (Team): no api_key here.
+  # LiteLLM forwards the login of the calling developer to Anthropic.
+  - model_name: "anthropic/*"
+    litellm_params:
+      model: "anthropic/*"
+
   # Public model names (left) are what clients request. Provider keys come from the
   # environment only (litellm.env). First provider: Google Gemini through the AI Studio
   # API (D-29). The key variable is read by litellm's gemini provider (GEMINI_API_KEY,
